@@ -1,11 +1,15 @@
 import type { ProjectEntity } from './project'
+import type { SettingsEntity } from './settings'
 
 export interface UserEntity {
 	id: string
-	githubId: number
-	login: string
-	avatarUrl: string
 	bio: string
+	login: string | undefined
 	createdAt: string | Date
+	avatarUrl: string
 	projects?: ProjectEntity[]
+	email: string | undefined
+	settings: SettingsEntity | undefined
+	onboardingPassed: boolean
+	//githubId: number
 }
