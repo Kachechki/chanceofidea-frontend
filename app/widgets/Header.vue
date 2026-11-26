@@ -5,7 +5,8 @@ import { Lightbulb, Menu, X } from '@lucide/vue'
 
 const { user, logout } = useAuth()
 const route = useRoute()
-const { locale, setLocale } = useI18n()
+const { locale } = useI18n()
+const { setLocalePreference } = usePreferences()
 
 const menuOpen = ref(false)
 
@@ -63,7 +64,7 @@ watch(
 								: 'text-muted-foreground'
 						"
 						:aria-pressed="locale === 'en'"
-						@click="setLocale('en')"
+						@click="setLocalePreference('en')"
 					>
 						EN
 					</button>
@@ -76,11 +77,17 @@ watch(
 								: 'text-muted-foreground'
 						"
 						:aria-pressed="locale === 'uk'"
-						@click="setLocale('uk')"
+						@click="setLocalePreference('uk')"
 					>
 						UK
 					</button>
 				</div>
+				<Button
+					as-child
+					variant="ghost"
+				>
+					<NuxtLink to="/settings">{{ $t('layout.header.settings') }}</NuxtLink>
+				</Button>
 				<Button
 					as-child
 					class="bg-primary text-primary-foreground hover:bg-primary/90"
@@ -199,20 +206,37 @@ watch(
 				<button
 					type="button"
 					class="px-2 py-1 text-xs font-medium rounded-md"
+					:class="
+						locale === 'en'
+							? 'bg-accent text-foreground'
+							: 'text-muted-foreground'
+					"
 					:aria-pressed="locale === 'en'"
-					@click="setLocale('en')"
+					@click="setLocalePreference('en')"
 				>
 					EN
 				</button>
 				<button
 					type="button"
 					class="px-2 py-1 text-xs font-medium rounded-md"
+					:class="
+						locale === 'uk'
+							? 'bg-accent text-foreground'
+							: 'text-muted-foreground'
+					"
 					:aria-pressed="locale === 'uk'"
-					@click="setLocale('uk')"
+					@click="setLocalePreference('uk')"
 				>
 					UK
 				</button>
 			</div>
+			<Button
+				as-child
+				variant="ghost"
+				class="justify-start"
+			>
+				<NuxtLink to="/settings">{{ $t('layout.header.settings') }}</NuxtLink>
+			</Button>
 		</nav>
 	</header>
 </template>

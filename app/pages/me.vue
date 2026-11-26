@@ -347,15 +347,19 @@ const confirmReject = async (reason: string) => {
 						</a>
 					</Button>
 					<Button
-						v-if="githubAppSlug"
 						as-child
-						class="bg-muted text-muted-foreground hover:bg-muted/90"
+						variant="outline"
 					>
-						<Settings
-							class="w-4 h-4"
-							aria-hidden="true"
-						/>
-						{{ $t('profile.settings') }}
+						<NuxtLink
+							to="/settings"
+							class="inline-flex items-center gap-2"
+						>
+							<Settings
+								class="w-4 h-4"
+								aria-hidden="true"
+							/>
+							{{ $t('profile.settings') }}
+						</NuxtLink>
 					</Button>
 					<div class="text-center px-3">
 						<div class="text-xl font-bold text-foreground">

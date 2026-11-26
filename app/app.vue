@@ -3,8 +3,17 @@ import { useBookmarksStore } from '~/stores/bookmarksStore'
 const { user, fetchMe } = useAuth()
 const bookmarks = useBookmarksStore()
 const { t, locale } = useI18n()
+const { applyFromServer } = usePreferences()
 
 watch(() => user.value?.id, (id) => bookmarks.load(id ?? null), { immediate: true })
+
+watch(
+	() => user.value?.settings,
+	(settings) => {
+		if (settings) applyFromServer(settings)
+	},
+	{ immediate: true },
+)
 
 useHead(() => ({
 	htmlAttrs: { lang: locale.value },

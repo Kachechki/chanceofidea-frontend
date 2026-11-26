@@ -19,7 +19,8 @@
 			"login": "Log in",
 			"openMenu": "Open menu",
 			"closeMenu": "Close menu",
-			"language": "Language"
+			"language": "Language",
+			"settings": "Settings"
 		},
 		"footer": {
 			"brand": "Second Chance Archive",
@@ -486,5 +487,32 @@
 			"s8Title": "8. Contact Information",
 			"s8Body": "If you have any questions or legal inquiries regarding these Terms, please write to our email. Check it in the footer for the email address."
 		}
+	},
+	"settings": {
+		"title": "Settings",
+		"intro": "Language and appearance apply immediately. When you are signed in, they are saved to your account.",
+		"saving": "Saving…",
+		"saved": "Saved",
+		"saveError": "Could not save settings. Your previous choice was restored.",
+		"account": "Account",
+		"accountGuest": "Log in to see your account and save these choices.",
+		"noLogin": "No username",
+		"noEmail": "No email on this account",
+		"language": "Language",
+		"languageHint": "Ukrainian and English.",
+		"ukrainian": "Українська",
+		"english": "English",
+		"appearance": "Appearance",
+		"appearanceHint": "System follows the theme of this device.",
+		"theme": {
+			"LIGHT": "Light",
+			"DARK": "Dark",
+			"SYSTEM": "System"
+		},
+		"github": "GitHub",
+		"githubHint": "The GitHub account used to sign in, and the app installation used for repository access.",
+		"githubMissing": "This account has no GitHub username yet.",
+		"openGithub": "Open GitHub profile",
+		"installApp": "Install GitHub App"
 	}
 }

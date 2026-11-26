@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html{{ HTML_ATTRS }}>
+<head>
+	<script>
+		(function () {
+			try {
+				var match = document.cookie.match(/(?:^|; )coi-theme=([^;]*)/)
+				var theme = match ? decodeURIComponent(match[1]).replace(/"/g, '') : 'LIGHT'
+				var systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+				var dark = theme === 'DARK' || (theme === 'SYSTEM' && systemDark)
+				document.documentElement.classList.toggle('dark', dark)
+				document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+			} catch (e) {}
+		})()
+	</script>
+	{{ HEAD }}
+</head>
+<body{{ BODY_ATTRS }}>
+	{{ APP }}
+</body>
+</html>
