@@ -9,6 +9,7 @@ import {
 	Plus,
 	Globe,
 	Clock,
+	Settings,
 } from '@lucide/vue'
 import { Button } from '~/widgets/ui/button'
 import { ProjectStatusEnum, type ProjectEntity } from '~/types/project'
@@ -39,7 +40,13 @@ const { incomingRequests, outgoingRequests, applicantTransfers } =
 	storeToRefs(requestsStore)
 
 type ProfileTab = 'created' | 'bookmarks' | 'requests' | 'transfers' | 'adopted'
-const profileTabs: ProfileTab[] = ['created', 'bookmarks', 'requests', 'transfers', 'adopted']
+const profileTabs: ProfileTab[] = [
+	'created',
+	'bookmarks',
+	'requests',
+	'transfers',
+	'adopted',
+]
 const route = useRoute()
 const router = useRouter()
 
@@ -135,11 +142,14 @@ const publishedCount = computed(
 
 const joinedDate = computed(() => {
 	if (!user.value?.createdAt) return ''
-	return new Date(user.value.createdAt).toLocaleDateString(locale.value === 'uk' ? 'uk-UA' : 'en-US', {
-		year: 'numeric',
-		month: 'long',
-		day: 'numeric',
-	})
+	return new Date(user.value.createdAt).toLocaleDateString(
+		locale.value === 'uk' ? 'uk-UA' : 'en-US',
+		{
+			year: 'numeric',
+			month: 'long',
+			day: 'numeric',
+		},
+	)
 })
 
 const tabClass = (tab: typeof activeTab.value) => [
@@ -312,7 +322,8 @@ const confirmReject = async (reason: string) => {
 								v-if="joinedDate"
 								class="flex items-center gap-1"
 							>
-								<Globe class="w-4 h-4" /> {{ $t('profile.joined', { date: joinedDate }) }}
+								<Globe class="w-4 h-4" />
+								{{ $t('profile.joined', { date: joinedDate }) }}
 							</span>
 						</div>
 					</div>
@@ -335,18 +346,33 @@ const confirmReject = async (reason: string) => {
 							<span class="sr-only">{{ $t('common.newTabGithub') }}</span>
 						</a>
 					</Button>
+					<Button
+						v-if="githubAppSlug"
+						as-child
+						class="bg-muted text-muted-foreground hover:bg-muted/90"
+					>
+						<Settings
+							class="w-4 h-4"
+							aria-hidden="true"
+						/>
+						{{ $t('profile.settings') }}
+					</Button>
 					<div class="text-center px-3">
 						<div class="text-xl font-bold text-foreground">
 							{{ publishedCount }}
 						</div>
-						<div class="text-xs text-muted-foreground">{{ $t('profile.published') }}</div>
+						<div class="text-xs text-muted-foreground">
+							{{ $t('profile.published') }}
+						</div>
 					</div>
 					<div class="w-px h-8 bg-border" />
 					<div class="text-center px-3">
 						<div class="text-xl font-bold text-foreground">
 							{{ createdProjects.length }}
 						</div>
-						<div class="text-xs text-muted-foreground">{{ $t('profile.created') }}</div>
+						<div class="text-xs text-muted-foreground">
+							{{ $t('profile.created') }}
+						</div>
 					</div>
 				</div>
 			</div>
@@ -481,7 +507,9 @@ const confirmReject = async (reason: string) => {
 							class="mt-2"
 							variant="outline"
 						>
-							<NuxtLink to="/projects">{{ $t('profile.findProject') }}</NuxtLink>
+							<NuxtLink to="/projects">{{
+								$t('profile.findProject')
+							}}</NuxtLink>
 						</Button>
 					</div>
 				</div>
