@@ -6,6 +6,7 @@ export const LIMITS = {
 	whyMe: 1000,
 	actionPlan: 2000,
 	rejectReason: 500,
+	reportBody: 130,
 	url: 300,
 } as const
 

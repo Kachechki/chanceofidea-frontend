@@ -53,6 +53,14 @@ const needsAction = computed(() => stage.value === 'action-needed')
                 :steps="copy.steps"
             />
 
+            <NuxtLink
+                v-if="application.id"
+                :to="`/transfer/${application.id}`"
+                class="text-sm font-medium text-primary hover:underline self-start"
+            >
+                {{ $t('transfer.page.open') }}
+            </NuxtLink>
+
             <div
                 v-if="needsAction"
                 class="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-border"

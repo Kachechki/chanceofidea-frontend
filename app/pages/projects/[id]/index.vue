@@ -12,11 +12,15 @@ import {
 	HeartHandshake,
 	Pencil,
 	Bookmark,
+	Flag,
 } from '@lucide/vue'
 import { useProjectsStore } from '~/stores/projectsStore'
 import { useRequestsStore } from '~/stores/useRequestsStore'
 import { useBookmarksStore } from '~/stores/bookmarksStore'
 import AdoptionModal from '~/components/modals/AdoptionModal.vue'
+import ReportModal from '~/components/modals/ReportModal.vue'
+import { projectReportBody, reportErrorMessage, submitProjectReport } from '~/lib/report'
+import type { ReportReason } from '~/types/report'
 import { getProjectFullName, getProjectRepoUrl } from '~/lib/project'
 import { ProjectStatusEnum } from '~/types/project'
 import { projectBanner } from '~/lib/transfer'
@@ -32,6 +36,9 @@ const route = useRoute()
 const error = ref('')
 const loading = ref(true)
 const showAdoption = ref(false)
+const showReport = ref(false)
+const reportSubmitting = ref(false)
+const reportError = ref('')
 const project = computed(() => projectsStore.currentProject)
 
 const bookmarks = useBookmarksStore()
@@ -106,6 +113,10 @@ const banner = computed(() =>
 		: null
 )
 
+const transferRecordId = computed(
+	() => acceptedApplication.value?.id || lastRejected.value?.id || '',
+)
+
 // what the Apply button shows for the current viewer
 const applyState = computed(() => {
 	if (!user.value)
@@ -123,6 +134,28 @@ const applyState = computed(() => {
 	}
 	return { label: t('project.apply.request'), canApply: true }
 })
+
+const onReportClick = () => {
+	if (!user.value) return navigateTo('/login')
+	reportError.value = ''
+	showReport.value = true
+}
+
+const onSubmitReport = async (form: { reason: ReportReason; description: string }) => {
+	if (!project.value) return
+	reportSubmitting.value = true
+	reportError.value = ''
+	try {
+		await submitProjectReport(
+			projectReportBody(form.reason, form.description, project.value.id)
+		)
+		showReport.value = false
+	} catch (err) {
+		reportError.value = reportErrorMessage(err)
+	} finally {
+		reportSubmitting.value = false
+	}
+}
 
 const onApplyClick = () => {
 	if (!user.value) return navigateTo('/login')
@@ -284,6 +317,14 @@ onMounted(async () => {
 					<Button
 						variant="outline"
 						class="gap-2"
+						@click="onReportClick"
+					>
+						<Flag class="w-4 h-4" aria-hidden="true" />
+						{{ $t('project.report') }}
+					</Button>
+					<Button
+						variant="outline"
+						class="gap-2"
 						:disabled="!applyState.canApply"
 						@click="onApplyClick"
 					>
@@ -316,12 +357,23 @@ onMounted(async () => {
 			</div>
 		</section>
 
-		<StatusBanner
+		<div
 			v-if="banner"
-			:variant="banner.variant"
-			:title="banner.title"
-			:steps="banner.steps"
-		/>
+			class="flex flex-col items-start gap-3"
+		>
+			<StatusBanner
+				:variant="banner.variant"
+				:title="banner.title"
+				:steps="banner.steps"
+			/>
+			<NuxtLink
+				v-if="transferRecordId"
+				:to="`/transfer/${transferRecordId}`"
+				class="text-sm font-medium text-primary hover:underline"
+			>
+				{{ $t('transfer.page.open') }}
+			</NuxtLink>
+		</div>
 
 		<!-- BODY -->
 		<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
@@ -481,6 +533,16 @@ onMounted(async () => {
 					</CardContent>
 				</Card>
 			</aside>
+
+			<ReportModal
+				v-if="project"
+				:is-open="showReport"
+				:subject="project.title"
+				:is-loading="reportSubmitting"
+				:error="reportError"
+				@close="showReport = false"
+				@submit="onSubmitReport"
+			/>
 
 			<AdoptionModal
 				v-if="project"
