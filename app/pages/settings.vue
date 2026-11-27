@@ -6,8 +6,6 @@ const { t, locale } = useI18n()
 const { user } = useAuth()
 const { theme, saving, error, saved, setTheme, setLocalePreference } =
 	usePreferences()
-const githubAppSlug = useRuntimeConfig().public.githubAppSlug as string
-
 useHead({ title: computed(() => t('settings.title')) })
 
 const themes = [ThemeEnum.LIGHT, ThemeEnum.DARK, ThemeEnum.SYSTEM] as const
@@ -168,20 +166,8 @@ const themes = [ThemeEnum.LIGHT, ThemeEnum.DARK, ThemeEnum.SYSTEM] as const
 							<span class="sr-only">{{ $t('common.newTab') }}</span>
 						</a>
 					</Button>
-					<Button
-						v-if="githubAppSlug"
-						as-child
-					>
-						<a
-							:href="`https://github.com/apps/${githubAppSlug}/installations/new`"
-							target="_blank"
-							rel="noopener noreferrer"
-						>
-							{{ $t('settings.installApp') }}
-							<span class="sr-only">{{ $t('common.newTabGithub') }}</span>
-						</a>
-					</Button>
 				</div>
+				<GithubConnection />
 			</template>
 			<Button
 				v-else

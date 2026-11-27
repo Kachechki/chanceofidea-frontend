@@ -630,5 +630,22 @@
 		"markAllRead": "Mark all as read",
 		"open": "Notifications",
 		"openUnread": "Notifications, {count} unread"
+	},
+	"githubGate": {
+		"loading": "Checking GitHub access…",
+		"checking": "Checking…",
+		"invalid": "GitHub status was not recognized. Repository actions stay blocked.",
+		"NEEDS_GITHUB_LINK": "Connect GitHub before publishing, accepting a transfer, or creating a pull request.",
+		"NEEDS_GITHUB_APP": "The GitHub App is not confirmed for this account. Those repository actions stay blocked until the server says the installation is active.",
+		"PENDING_APPROVAL": "An organization still has to approve the GitHub App. Repository actions stay blocked until that approval is active.",
+		"APP_LIMITED": "The GitHub App is active for some repositories only. Anything outside that installation stays blocked.",
+		"repoMissing": "{repo} is not in the selected GitHub App installation.",
+		"READY": "GitHub App access is active.",
+		"SUSPENDED": "GitHub access for this account is suspended. Repository actions stay blocked.",
+		"ERROR": "GitHub access could not be checked. Repository actions stay blocked until the check succeeds.",
+		"connect": "Connect GitHub",
+		"install": "Install GitHub App",
+		"recheck": "Re-check status",
+		"manage": "Manage access"
 	}
 }

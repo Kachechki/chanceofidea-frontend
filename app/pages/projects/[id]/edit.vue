@@ -31,6 +31,7 @@ const route = useRoute()
 const projectId = route.params.id as string
 
 const { user, ready } = useAuth()
+const { canAccessRepo } = useGithubConnection()
 const { t } = useI18n()
 
 useHead({ title: computed(() => t('projectForm.editTitle')) })
@@ -174,8 +175,13 @@ const confirmDelete = async () => {
 }
 
 // saves the edits, then optionally publishes a draft. the publish step only runs after a successful save.
+const publishRepo = computed(() =>
+    currentProject.value ? getProjectFullName(currentProject.value) : '',
+)
+
 const submit = async (publish = false) => {
     if (loading.value || saving.value) return
+    if (publish && !canAccessRepo(publishRepo.value)) return
 
     attempted.value = true
     errors.value = validateProjectForm(values.value)
@@ -404,6 +410,11 @@ const fieldClass =
                         {{ serverError }}
                     </p>
 
+                    <GithubConnection
+                        v-if="isDraft && !canAccessRepo(publishRepo)"
+                        :repository="publishRepo"
+                    />
+
                     <div class="flex items-center justify-between gap-3 pt-4 border-t border-border">
                         <Button
                             v-if="canDelete"
@@ -433,7 +444,7 @@ const fieldClass =
                             <Button
                                 v-if="isDraft"
                                 type="button"
-                                :disabled="loading || saving || isLocked"
+                                :disabled="loading || saving || isLocked || !canAccessRepo(publishRepo)"
                                 @click="submit(true)"
                             >
                                 {{ saving ? $t('projectForm.publishing') : $t('projectForm.publish') }}

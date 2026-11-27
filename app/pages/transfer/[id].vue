@@ -23,7 +23,6 @@ import type { ProjectEntity } from '~/types/project'
 const route = useRoute()
 const { t, locale } = useI18n()
 const { user, ready } = useAuth()
-const githubAppSlug = useRuntimeConfig().public.githubAppSlug as string
 
 const transferId = computed(() => String(route.params.id ?? ''))
 
@@ -98,13 +97,17 @@ const repoUrl = computed(() =>
 	displayProject.value ? getProjectRepoUrl(displayProject.value) : '',
 )
 
-const installUrl = computed(() =>
-	githubAppSlug
-		? `https://github.com/apps/${githubAppSlug}/installations/new`
-		: '',
+const { canAccessRepo, loading: githubLoading } = useGithubConnection()
+const repoDenied = ref(false)
+const repoAllowed = computed(
+	() => !repoDenied.value && canAccessRepo(repoName.value),
 )
 
-const manageUrl = 'https://github.com/settings/installations'
+watch(githubLoading, (isLoading, wasLoading) => {
+	if (wasLoading && !isLoading && canAccessRepo(repoName.value)) {
+		repoDenied.value = false
+	}
+})
 
 const dateLocale = computed(() => (locale.value === 'uk' ? 'uk-UA' : 'en-US'))
 
@@ -292,6 +295,11 @@ const downloadDocument = () => {
 
 const createPr = async () => {
 	if (!application.value || prState.value === 'loading') return
+	if (!repoAllowed.value) {
+		repoDenied.value = true
+		prState.value = 'permission'
+		return
+	}
 	prState.value = 'loading'
 	prError.value = ''
 	try {
@@ -301,6 +309,7 @@ const createPr = async () => {
 		prState.value = 'success'
 	} catch (err) {
 		if (isRepoPermissionError(err)) {
+			repoDenied.value = true
 			prState.value = 'permission'
 			return
 		}
@@ -600,53 +609,17 @@ const shownOr = (value: string) => value || t('transfer.page.unavailable')
 					{{ repoName }}
 				</p>
 
-				<div
-					v-if="prState === 'permission'"
-					class="rounded-xl border border-amber-500/40 bg-amber-500/5 p-4 flex flex-col items-start gap-3"
-					role="status"
-				>
-					<p class="font-semibold text-foreground">
-						{{ $t('transfer.page.permissionTitle') }}
-					</p>
-					<p class="text-sm text-muted-foreground">
-						{{ $t('transfer.page.permissionBody') }}
-					</p>
-					<div class="flex flex-wrap gap-2">
-						<Button
-							v-if="installUrl"
-							as-child
-						>
-							<a
-								:href="installUrl"
-								target="_blank"
-								rel="noopener noreferrer"
-							>
-								{{ $t('transfer.page.install') }}
-								<span class="sr-only">{{ $t('common.newTabGithub') }}</span>
-							</a>
-						</Button>
-						<Button
-							as-child
-							variant="outline"
-						>
-							<a
-								:href="manageUrl"
-								target="_blank"
-								rel="noopener noreferrer"
-							>
-								{{ $t('transfer.page.manage') }}
-								<span class="sr-only">{{ $t('common.newTabGithub') }}</span>
-							</a>
-						</Button>
-						<Button
-							v-if="record?.content"
-							variant="outline"
-							@click="downloadDocument"
-						>
-							{{ $t('transfer.page.download') }}
-						</Button>
-					</div>
-				</div>
+				<template v-if="!repoAllowed">
+					<GithubConnection :repository="repoName" />
+					<Button
+						v-if="record?.content"
+						variant="outline"
+						class="self-start"
+						@click="downloadDocument"
+					>
+						{{ $t('transfer.page.download') }}
+					</Button>
+				</template>
 
 				<dl
 					v-if="pullRequest"
@@ -696,7 +669,10 @@ const shownOr = (value: string) => value || t('transfer.page.unavailable')
 					{{ prError || $t('transfer.page.prError') }}
 				</p>
 
-				<div class="flex flex-wrap gap-2">
+				<div
+					v-if="repoAllowed"
+					class="flex flex-wrap gap-2"
+				>
 					<Button
 						:disabled="prState === 'loading'"
 						@click="createPr"

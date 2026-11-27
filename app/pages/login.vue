@@ -182,7 +182,8 @@ const changeEmail = () => {
 				</form>
 
 				<div v-else class="flex flex-col gap-4">
-					<Button class="w-full" @click="navigateTo('/')">{{ $t('auth.linkContinue') }}</Button>
+					<GithubConnection />
+					<Button class="w-full" variant="outline" @click="navigateTo('/')">{{ $t('auth.linkContinue') }}</Button>
 				</div>
 
 				<template v-if="step === 'email'">
