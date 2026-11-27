@@ -1,12 +1,19 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { Button } from '~/widgets/ui/button'
-import { Lightbulb, Menu, X } from '@lucide/vue'
+import { Lightbulb, Menu, Monitor, Moon, Sun, X } from '@lucide/vue'
+import { ThemeEnum } from '~/types/settings'
 
 const { user, logout } = useAuth()
 const route = useRoute()
 const { locale } = useI18n()
-const { setLocalePreference } = usePreferences()
+const { theme, saving, setTheme, setLocalePreference } = usePreferences()
+
+const themes = [
+	{ value: ThemeEnum.LIGHT, icon: Sun },
+	{ value: ThemeEnum.DARK, icon: Moon },
+	{ value: ThemeEnum.SYSTEM, icon: Monitor },
+] as const
 
 const menuOpen = ref(false)
 
@@ -50,6 +57,34 @@ watch(
 			</nav>
 
 			<div class="hidden md:flex items-center gap-3 shrink-0">
+				<div
+					class="flex items-center gap-0.5"
+					role="radiogroup"
+					:aria-label="$t('layout.header.theme')"
+				>
+					<button
+						v-for="option in themes"
+						:key="option.value"
+						type="button"
+						class="p-1.5 rounded-md"
+						:class="
+							theme === option.value
+								? 'bg-accent text-foreground'
+								: 'text-muted-foreground hover:text-foreground'
+						"
+						role="radio"
+						:aria-checked="theme === option.value"
+						:aria-label="$t(`settings.theme.${option.value}`)"
+						:disabled="saving"
+						@click="setTheme(option.value)"
+					>
+						<component
+							:is="option.icon"
+							class="w-4 h-4"
+							aria-hidden="true"
+						/>
+					</button>
+				</div>
 				<div
 					class="flex items-center gap-1"
 					role="group"
@@ -126,29 +161,59 @@ watch(
 				</Button>
 			</div>
 
-			<button
-				type="button"
-				class="md:hidden p-2 rounded-md text-foreground hover:bg-accent"
-				aria-controls="mobile-menu"
-				:aria-expanded="menuOpen"
-				:aria-label="
-					menuOpen
-						? $t('layout.header.closeMenu')
-						: $t('layout.header.openMenu')
-				"
-				@click="menuOpen = !menuOpen"
-			>
-				<X
-					v-if="menuOpen"
-					class="w-5 h-5"
-					aria-hidden="true"
-				/>
-				<Menu
-					v-else
-					class="w-5 h-5"
-					aria-hidden="true"
-				/>
-			</button>
+			<div class="md:hidden flex items-center gap-1 shrink-0">
+				<div
+					class="flex items-center gap-0.5"
+					role="radiogroup"
+					:aria-label="$t('layout.header.theme')"
+				>
+					<button
+						v-for="option in themes"
+						:key="option.value"
+						type="button"
+						class="p-1.5 rounded-md"
+						:class="
+							theme === option.value
+								? 'bg-accent text-foreground'
+								: 'text-muted-foreground hover:text-foreground'
+						"
+						role="radio"
+						:aria-checked="theme === option.value"
+						:aria-label="$t(`settings.theme.${option.value}`)"
+						:disabled="saving"
+						@click="setTheme(option.value)"
+					>
+						<component
+							:is="option.icon"
+							class="w-4 h-4"
+							aria-hidden="true"
+						/>
+					</button>
+				</div>
+				<button
+					type="button"
+					class="p-2 rounded-md text-foreground hover:bg-accent"
+					aria-controls="mobile-menu"
+					:aria-expanded="menuOpen"
+					:aria-label="
+						menuOpen
+							? $t('layout.header.closeMenu')
+							: $t('layout.header.openMenu')
+					"
+					@click="menuOpen = !menuOpen"
+				>
+					<X
+						v-if="menuOpen"
+						class="w-5 h-5"
+						aria-hidden="true"
+					/>
+					<Menu
+						v-else
+						class="w-5 h-5"
+						aria-hidden="true"
+					/>
+				</button>
+			</div>
 		</div>
 
 		<nav
@@ -199,7 +264,7 @@ watch(
 				<NuxtLink to="/login">{{ $t('layout.header.login') }}</NuxtLink>
 			</Button>
 			<div
-				class="flex items-center gap-1 pt-2"
+				class="flex items-center gap-1"
 				role="group"
 				:aria-label="$t('layout.header.language')"
 			>

@@ -6,6 +6,7 @@ export default defineEventHandler(async (event) => {
 		query: { code },
 		ignoreResponseError: true,
 	})
+	// console.log('oath callback res: ', res)
 
 	// the backend sets the refresh token as a cookie on its own response
 	const setCookies = res.headers.getSetCookie?.() ?? [
