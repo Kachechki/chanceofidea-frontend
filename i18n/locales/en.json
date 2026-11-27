@@ -21,6 +21,7 @@
 			"closeMenu": "Close menu",
 			"language": "Language",
 			"theme": "Theme",
+			"notifications": "Notifications",
 			"settings": "Settings"
 		},
 		"footer": {
@@ -515,5 +516,19 @@
 		"githubMissing": "This account has no GitHub username yet.",
 		"openGithub": "Open GitHub profile",
 		"installApp": "Install GitHub App"
+	},
+	"notifications": {
+		"title": "Notifications",
+		"intro": "Marking a notification as read removes it. There is no separate read list.",
+		"guest": "Log in to see your notifications.",
+		"empty": "No notifications.",
+		"loadError": "Could not load notifications.",
+		"readError": "Could not mark this notification as read.",
+		"readAllError": "Could not mark all notifications as read.",
+		"retry": "Try again",
+		"markRead": "Mark as read",
+		"markAllRead": "Mark all as read",
+		"open": "Notifications",
+		"openUnread": "Notifications, {count} unread"
 	}
 }

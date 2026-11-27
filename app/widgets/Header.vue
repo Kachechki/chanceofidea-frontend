@@ -1,13 +1,18 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { Button } from '~/widgets/ui/button'
-import { Lightbulb, Menu, Monitor, Moon, Sun, X } from '@lucide/vue'
+import { Bell, Lightbulb, Menu, Monitor, Moon, Sun, X } from '@lucide/vue'
 import { ThemeEnum } from '~/types/settings'
 
 const { user, logout } = useAuth()
 const route = useRoute()
 const { locale } = useI18n()
 const { theme, saving, setTheme, setLocalePreference } = usePreferences()
+const {
+	items: notifications,
+	fetchAll: fetchNotifications,
+	clear: clearNotifications,
+} = useNotifications()
 
 const themes = [
 	{ value: ThemeEnum.LIGHT, icon: Sun },
@@ -23,6 +28,15 @@ watch(
 	() => {
 		menuOpen.value = false
 	},
+)
+
+watch(
+	() => user.value?.id,
+	(id) => {
+		if (id) fetchNotifications()
+		else clearNotifications()
+	},
+	{ immediate: true },
 )
 </script>
 
@@ -117,6 +131,33 @@ watch(
 						UK
 					</button>
 				</div>
+				<NuxtLink
+					v-if="user"
+					to="/notifications"
+					class="relative p-1.5 rounded-md text-foreground hover:bg-accent"
+					:aria-label="
+						notifications.length
+							? $t('notifications.openUnread', {
+									count: notifications.length,
+								})
+							: $t('notifications.open')
+					"
+				>
+					<Bell
+						class="w-4 h-4"
+						aria-hidden="true"
+					/>
+					<span
+						v-if="notifications.length"
+						class="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-primary text-primary-foreground text-[10px] font-medium leading-4 text-center"
+					>
+						{{
+							notifications.length > 99
+								? '99+'
+								: notifications.length
+						}}
+					</span>
+				</NuxtLink>
 				<Button
 					as-child
 					variant="ghost"
@@ -162,6 +203,33 @@ watch(
 			</div>
 
 			<div class="md:hidden flex items-center gap-1 shrink-0">
+				<NuxtLink
+					v-if="user"
+					to="/notifications"
+					class="relative p-1.5 rounded-md text-foreground hover:bg-accent"
+					:aria-label="
+						notifications.length
+							? $t('notifications.openUnread', {
+									count: notifications.length,
+								})
+							: $t('notifications.open')
+					"
+				>
+					<Bell
+						class="w-4 h-4"
+						aria-hidden="true"
+					/>
+					<span
+						v-if="notifications.length"
+						class="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-1 rounded-full bg-primary text-primary-foreground text-[10px] font-medium leading-4 text-center"
+					>
+						{{
+							notifications.length > 99
+								? '99+'
+								: notifications.length
+						}}
+					</span>
+				</NuxtLink>
 				<div
 					class="flex items-center gap-0.5"
 					role="radiogroup"
@@ -238,6 +306,15 @@ watch(
 				}}</NuxtLink>
 			</Button>
 			<template v-if="user">
+				<Button
+					variant="ghost"
+					as-child
+					class="justify-start"
+				>
+					<NuxtLink to="/notifications">{{
+						$t('layout.header.notifications')
+					}}</NuxtLink>
+				</Button>
 				<Button
 					variant="ghost"
 					as-child
