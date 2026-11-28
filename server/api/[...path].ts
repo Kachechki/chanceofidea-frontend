@@ -16,23 +16,7 @@ export default defineEventHandler(async (event) => {
 		ignoreResponseError: true,
 	})
 
-	let res
-
-	if (access) {
-		res = await call({ Authorization: `Bearer ${access}` })
-	}
-
-	if ((!res || res.status === 401) && refresh) {
-		res = await call({ Cookie: `refresh=${refresh}` })
-		const newAccess = res.headers.get('x-access-token')
-		if (newAccess) setAccessCookie(event, newAccess)
-	}
-
-	if (!res) {
-		res = await call()
-	}
-
-	if (res.status === 401) {
+	if (res.status === 401 && refresh) {
 		clearAuthCookies(event)
 	}
 
