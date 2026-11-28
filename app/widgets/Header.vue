@@ -230,34 +230,6 @@ watch(
 						}}
 					</span>
 				</NuxtLink>
-				<div
-					class="flex items-center gap-0.5"
-					role="radiogroup"
-					:aria-label="$t('layout.header.theme')"
-				>
-					<button
-						v-for="option in themes"
-						:key="option.value"
-						type="button"
-						class="p-1.5 rounded-md"
-						:class="
-							theme === option.value
-								? 'bg-accent text-foreground'
-								: 'text-muted-foreground hover:text-foreground'
-						"
-						role="radio"
-						:aria-checked="theme === option.value"
-						:aria-label="$t(`settings.theme.${option.value}`)"
-						:disabled="saving"
-						@click="setTheme(option.value)"
-					>
-						<component
-							:is="option.icon"
-							class="w-4 h-4"
-							aria-hidden="true"
-						/>
-					</button>
-				</div>
 				<button
 					type="button"
 					class="p-2 rounded-md text-foreground hover:bg-accent"
@@ -340,37 +312,67 @@ watch(
 			>
 				<NuxtLink to="/login">{{ $t('layout.header.login') }}</NuxtLink>
 			</Button>
-			<div
-				class="flex items-center gap-1"
-				role="group"
-				:aria-label="$t('layout.header.language')"
-			>
-				<button
-					type="button"
-					class="px-2 py-1 text-xs font-medium rounded-md"
-					:class="
-						locale === 'en'
-							? 'bg-accent text-foreground'
-							: 'text-muted-foreground'
-					"
-					:aria-pressed="locale === 'en'"
-					@click="setLocalePreference('en')"
+			<div class="flex items-center gap-3">
+				<div
+					class="flex items-center gap-0.5"
+					role="radiogroup"
+					:aria-label="$t('layout.header.theme')"
 				>
-					EN
-				</button>
-				<button
-					type="button"
-					class="px-2 py-1 text-xs font-medium rounded-md"
-					:class="
-						locale === 'uk'
-							? 'bg-accent text-foreground'
-							: 'text-muted-foreground'
-					"
-					:aria-pressed="locale === 'uk'"
-					@click="setLocalePreference('uk')"
+					<button
+						v-for="option in themes"
+						:key="option.value"
+						type="button"
+						class="p-1.5 rounded-md"
+						:class="
+							theme === option.value
+								? 'bg-accent text-foreground'
+								: 'text-muted-foreground hover:text-foreground'
+						"
+						role="radio"
+						:aria-checked="theme === option.value"
+						:aria-label="$t(`settings.theme.${option.value}`)"
+						:disabled="saving"
+						@click="setTheme(option.value)"
+					>
+						<component
+							:is="option.icon"
+							class="w-4 h-4"
+							aria-hidden="true"
+						/>
+					</button>
+				</div>
+				<div
+					class="flex items-center gap-1"
+					role="group"
+					:aria-label="$t('layout.header.language')"
 				>
-					UK
-				</button>
+					<button
+						type="button"
+						class="px-2 py-1 text-xs font-medium rounded-md"
+						:class="
+							locale === 'en'
+								? 'bg-accent text-foreground'
+								: 'text-muted-foreground'
+						"
+						:aria-pressed="locale === 'en'"
+						@click="setLocalePreference('en')"
+					>
+						EN
+					</button>
+					<button
+						type="button"
+						class="px-2 py-1 text-xs font-medium rounded-md"
+						:class="
+							locale === 'uk'
+								? 'bg-accent text-foreground'
+								: 'text-muted-foreground'
+						"
+						:aria-pressed="locale === 'uk'"
+						@click="setLocalePreference('uk')"
+					>
+						UK
+					</button>
+				</div>
 			</div>
 			<Button
 				as-child
