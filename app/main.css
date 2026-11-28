@@ -95,13 +95,11 @@
 	button {
 		@apply cursor-pointer;
 	}
-	/* visible keyboard focus for raw buttons and links (shadcn Button already has its own) */
 	:where(a, button, input, select, textarea, [tabindex]):focus-visible {
 		@apply outline-none ring-3 ring-ring/50 rounded-sm;
 	}
 }
 
-/* respect users who ask for less motion */
 @media (prefers-reduced-motion: reduce) {
 	*,
 	*::before,
@@ -113,7 +111,6 @@
 	}
 }
 
-/* skip link: hidden until focused */
 .skip-link {
 	@apply sr-only;
 }
@@ -156,8 +153,7 @@
 	--sidebar-ring: oklch(0.556 0 0);
 }
 .lucide {
-	/* Change this! */
-	/* color: var(--color-primary); */
+	
 	color: var(--color-foreground);
 	stroke-width: 1px;
 }

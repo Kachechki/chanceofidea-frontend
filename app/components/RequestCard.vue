@@ -107,6 +107,7 @@ const getStatusBadgeClass = (status: string) => {
                 <Button size="sm" variant="destructive" @click="$emit('reject', request.id)">
                     {{ $t('requests.reject') }}
                 </Button>
+                
             </div>
         </CardContent>
     </Card>

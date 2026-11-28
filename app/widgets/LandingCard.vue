@@ -8,7 +8,7 @@ const props = defineProps<{
   icon: Component
 }>()
 
-const DURATION = 1500 // ms
+const DURATION = 1500 
 const displayed = ref(0)
 let frame = 0
 

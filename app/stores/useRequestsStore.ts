@@ -19,9 +19,7 @@ const STATUS_LABEL: Record<
 	[ApplicationStatusEnum.REJECTED]: 'Rejected',
 }
 
-// requestCard shows the applicant. on the outgoing side the viewer is the applicant,
-// so the card shows the project instead. the outgoing endpoint doesn't load the
-// project relation, so the card falls back to the project id until the backend adds it.
+
 const toRequestView = (
 	application: ApplicationEntity,
 	mode: 'incoming' | 'outgoing',
@@ -69,9 +67,8 @@ const toRequestView = (
 
 export const useRequestsStore = defineStore('requests', {
 	state: () => ({
-		// applications I sent
+
 		outgoing: [] as ApplicationEntity[],
-		// applications received on projects I own
 		incoming: [] as ApplicationEntity[],
 		loading: false,
 		error: null as string | null,
@@ -86,15 +83,6 @@ export const useRequestsStore = defineStore('requests', {
 			return state.outgoing.map((a) => toRequestView(a, 'outgoing'))
 		},
 
-		// accepted applications I sent, which are the transfers waiting on me
-		applicantTransfers(state): ApplicationEntity[] {
-			return state.outgoing.filter(
-				(a) => a.status === ApplicationStatusEnum.ACCEPTED,
-			)
-		},
-
-		// my non-rejected application for a project, if any
-		// needs the project relation on outgoing items. without it this never matches.
 		activeForProject: (state) => (projectId: string) =>
 			state.outgoing.find(
 				(a) => a.project?.id === projectId && isActiveApplication(a),
@@ -139,7 +127,6 @@ export const useRequestsStore = defineStore('requests', {
 		async apply(input: CreateApplicationInput) {
 			this.error = null
 			try {
-				// the DTO spells it "porfolioUrl"; the key must match exactly
 				await $fetch('/api/application', {
 					method: 'POST',
 					body: {

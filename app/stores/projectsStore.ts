@@ -9,7 +9,7 @@ import type { GithubRepository } from '~/types/github'
 
 export type ProjectSort = 'newest' | 'readiness' | 'name'
 
-// must match the backend page size (skip = (page - 1) * 20, pages start at 1)
+
 const PROJECTS_PAGE_SIZE = 20
 let projectsRequestId = 0
 
@@ -26,14 +26,13 @@ export interface CreateProjectInput {
 export const useProjectsStore = defineStore('projects', {
 	state: () => ({
 		projects: [] as ProjectEntity[],
-		// pagination: the backend returns 20 per page and no total count
+
 		page: 1,
 		hasNextPage: false,
 		myProjects: [] as ProjectEntity[],
 		currentProject: null as ProjectEntity | null,
 		categories: [] as CategoryEntity[],
 		tags: [] as TagEntity[],
-		// public repos owned by the logged-in user (repo picker)
 		githubRepos: [] as GithubRepository[],
 		githubReposLoading: false,
 		githubReposError: null as string | null,
@@ -102,7 +101,6 @@ export const useProjectsStore = defineStore('projects', {
 		},
 
 		async fetchProjects(page = 1) {
-			// only the latest request may write results, so fast clicks can't show stale pages
 			const requestId = ++projectsRequestId
 			this.loading = true
 			this.error = null
@@ -197,7 +195,6 @@ export const useProjectsStore = defineStore('projects', {
 			if (input.publish) await this.fetchProjects()
 		},
 
-		// the backend lists repos for the logged-in user; only public ones can be published
 		async fetchGithubRepos() {
 			this.githubReposLoading = true
 			this.githubReposError = null

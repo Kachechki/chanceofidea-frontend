@@ -65,9 +65,8 @@ onMounted(async () => {
 		.filter((t) => tagSlugs.includes(t.slug))
 		.map((t) => t.id)
 
-	// a fresh visit always starts on the first page
-	const requestedPage = Math.max(1, Number.parseInt(String(route.query.page ?? '1'), 10) || 1)
-	await projectsStore.fetchProjects(requestedPage)
+		
+	await projectsStore.fetchProjects(1)
 })
 
 let searchTimeout: ReturnType<typeof setTimeout>

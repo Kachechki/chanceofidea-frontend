@@ -1,4 +1,3 @@
-// shared form rules. the backend re-validates everything. these give fast, consistent feedback.
 
 export const LIMITS = {
 	title: 100,
@@ -27,8 +26,7 @@ const toRepo = (owner: string | null, rawName: string): ParsedRepo | null => {
 	return { owner, name }
 }
 
-// accepts "repo", "owner/repo", "https://github.com/owner/repo.git",
-// "github.com/owner/repo/tree/main" and "git@github.com:owner/repo.git"
+
 export const parseRepoInput = (input: string): ParsedRepo | null => {
 	const value = input.trim()
 	if (!value) return null
@@ -56,7 +54,7 @@ export const isHttpUrl = (value: string) => {
 	}
 }
 
-// a custom message replaces the default "{label} is required", for questions read as sentences
+
 export const validateText = (
 	value: string,
 	label: string,
@@ -107,7 +105,7 @@ export const validateTerms = (accepted: boolean) =>
 export const hasErrors = (errors: Record<string, string | undefined>) =>
 	Object.values(errors).some(Boolean)
 
-// moves focus to the first field marked aria-invalid, so keyboard users land on the problem
+
 export const focusFirstInvalid = () => {
 	if (typeof document === 'undefined') return
 	document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
@@ -123,7 +121,6 @@ export interface ProjectFormValues {
 
 export type ProjectFormErrors = FieldErrors<keyof ProjectFormValues>
 
-// repository is only checked when it is part of the form (create), not on edit
 export const validateProjectForm = (
 	values: ProjectFormValues,
 	ownerLogin?: string | null

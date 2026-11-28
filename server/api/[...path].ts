@@ -16,8 +16,25 @@ export default defineEventHandler(async (event) => {
 		ignoreResponseError: true,
 	})
 
-	// an expired or revoked refresh token means the session is over
-	if (res.status === 401 && refresh) clearAuthCookies(event)
+	let res
+
+	if (access) {
+		res = await call({ Authorization: `Bearer ${access}` })
+	}
+
+	if ((!res || res.status === 401) && refresh) {
+		res = await call({ Cookie: `refresh=${refresh}` })
+		const newAccess = res.headers.get('x-access-token')
+		if (newAccess) setAccessCookie(event, newAccess)
+	}
+
+	if (!res) {
+		res = await call()
+	}
+
+	if (res.status === 401) {
+		clearAuthCookies(event)
+	}
 
 	setResponseStatus(event, res.status)
 	return res._data
