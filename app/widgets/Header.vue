@@ -22,7 +22,7 @@ const themes = [
 
 const menuOpen = ref(false)
 
-// close the mobile menu after navigating
+
 watch(
 	() => route.fullPath,
 	() => {

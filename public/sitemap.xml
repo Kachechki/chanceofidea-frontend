@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- static routes only. project detail pages are dynamic and need a server-generated sitemap. replace the domain before deploying. -->
+
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://chanceofidea-frontend.onrender.com/</loc>

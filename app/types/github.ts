@@ -1,4 +1,4 @@
-// subset of the github rest repo object returned by get /github/repositories
+
 export interface GithubRepository {
 	id: number
 	name: string

@@ -55,7 +55,7 @@ const values = computed<ProjectFormValues>(() => ({
     tags: form.tags,
 }))
 
-// after the first submit attempt, errors follow the fields as the user types
+
 watch(
     values,
     () => {
@@ -311,7 +311,7 @@ const fieldClass =
                             step="5"
                         />
                     </div>
-
+                    
 
                     <p
                         v-if="serverError"

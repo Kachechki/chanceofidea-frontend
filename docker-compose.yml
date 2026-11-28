@@ -6,7 +6,7 @@ services:
     env_file:
       - .env
     environment:
-      # Inside the compose network the backend is reached by service name
+    
       NUXT_BACKEND_URL: ${BACKEND_URL}
     volumes:
       - .:/app:rw

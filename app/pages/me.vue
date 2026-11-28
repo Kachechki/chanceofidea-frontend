@@ -160,113 +160,37 @@ const tabClass = (tab: typeof activeTab.value) => [
 		: 'border-transparent text-muted-foreground hover:text-foreground',
 ]
 
-// the accept confirmation dialog, opened with the application being accepted
-const acceptTarget = ref<ApplicationEntity | null>(null)
-const acceptSubmitting = ref(false)
-const acceptError = ref('')
-const acceptBlockedRepo = ref('')
+const handleAccept = async (id: string) => {
+  if (!window.confirm('Accept this applicant? The repository will be transferred to them on GitHub.')) return
+  try {
+    await requestsStore.acceptRequest(id)
 
-const openAccept = (id: string) => {
-	const application = requestsStore.incoming.find((a) => a.id === id)
-	if (!application) return
-	const repo = application.project ? getProjectFullName(application.project) : ''
-	if (!canAccessRepo(repo)) {
-		acceptBlockedRepo.value = repo
-		return
-	}
-	acceptBlockedRepo.value = ''
-	acceptError.value = ''
-	acceptTarget.value = application
+    projectsStore.fetchMyProjects()
+  } catch {
+
+  }
 }
 
-const closeAccept = () => {
-	if (acceptSubmitting.value) return
-	acceptTarget.value = null
+const handleReject = async (id: string) => {
+  const input = window.prompt('Reason shown to the applicant:')
+  if (input === null) return
+
+  const reason = input.trim()
+  const reasonError = validateText(reason, 'Reason', LIMITS.rejectReason)
+  if (reasonError) {
+    requestsStore.error = reasonError
+    return
+  }
+
+  try {
+    await requestsStore.rejectRequest(id, reason)
+  } catch {
+
+  }
 }
 
-const confirmAccept = async () => {
-	if (!acceptTarget.value) return
-	acceptSubmitting.value = true
-	acceptError.value = ''
-	try {
-		await requestsStore.acceptRequest(acceptTarget.value.id)
-		acceptTarget.value = null
-		// accepting changes the project status to TRANSFERRING
-		projectsStore.fetchMyProjects()
-	} catch (err) {
-		acceptError.value = requestsStore.error ?? t('errors.acceptApplication')
-	} finally {
-		acceptSubmitting.value = false
-	}
-}
-
-// the applicant's transfer actions: confirm receipt or decline. one dialog for both.
-const transferTarget = ref<ApplicationEntity | null>(null)
-const transferMode = ref<'confirm' | 'decline'>('confirm')
-const transferSubmitting = ref(false)
-const transferError = ref('')
-
-const openTransfer = (
-	application: ApplicationEntity,
-	mode: 'confirm' | 'decline',
-) => {
-	transferError.value = ''
-	transferMode.value = mode
-	transferTarget.value = application
-}
-
-const closeTransfer = () => {
-	if (transferSubmitting.value) return
-	transferTarget.value = null
-}
-
-const confirmTransfer = async () => {
-	transferSubmitting.value = true
-	transferError.value = ''
-	try {
-		const applicationId = transferTarget.value?.id ?? ''
-		if (transferMode.value === 'confirm')
-			await requestsStore.confirmReceived(applicationId)
-		else await requestsStore.declineTransfer(applicationId)
-		transferTarget.value = null
-		// a confirmed transfer changes the project to adopted, so refresh the project lists
-		projectsStore.fetchMyProjects()
-	} catch {
-		transferError.value = requestsStore.error ?? t('errors.completeAction')
-	} finally {
-		transferSubmitting.value = false
-	}
-}
-
-// the reject dialog, opened with the application being rejected
-const rejectTarget = ref<ApplicationEntity | null>(null)
-const rejectSubmitting = ref(false)
-const rejectError = ref('')
-
-const openReject = (id: string) => {
-	const application = requestsStore.incoming.find((a) => a.id === id)
-	if (!application) return
-	rejectError.value = ''
-	rejectTarget.value = application
-}
-
-const closeReject = () => {
-	if (rejectSubmitting.value) return
-	rejectTarget.value = null
-}
-
-const confirmReject = async (reason: string) => {
-	if (!rejectTarget.value) return
-	rejectSubmitting.value = true
-	rejectError.value = ''
-	try {
-		await requestsStore.rejectRequest(rejectTarget.value.id, reason)
-		rejectTarget.value = null
-	} catch {
-		rejectError.value = requestsStore.error ?? t('errors.rejectApplication')
-	} finally {
-		rejectSubmitting.value = false
-	}
+const handleWrite = (applicantId: string) => {
+  console.log('Write to applicant:', applicantId)
 }
 </script>
 

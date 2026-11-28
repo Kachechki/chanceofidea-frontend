@@ -56,7 +56,7 @@ useHead({
 	title: computed(() => project.value?.title ?? t('project.fallbackTitle')),
 })
 
-// load my applications so the button can show whether I already applied
+
 watch(
 	() => user.value?.id,
 	(id) => {
@@ -73,51 +73,6 @@ const myApplication = computed(() =>
 	project.value ? requestsStore.activeForProject(project.value.id) : undefined
 )
 
-// the owner needs the applications on this project to know who is taking it over
-watch(isOwner, (owner) => {
-	if (owner) requestsStore.fetchIncoming()
-})
-
-// the accepted application for this project, from the owner's or the applicant's side
-const acceptedApplication = computed(() => {
-	if (!project.value) return undefined
-	if (isOwner.value) {
-		return requestsStore.incoming.find(
-			(a) =>
-				a.project?.id === project.value?.id &&
-				a.status === ApplicationStatusEnum.ACCEPTED
-		)
-	}
-	return myApplication.value?.status === ApplicationStatusEnum.ACCEPTED
-		? myApplication.value
-		: undefined
-})
-
-// the applicant's latest rejected request, shown only when they have no active one
-const lastRejected = computed(() => {
-	if (!project.value || myApplication.value) return undefined
-	return requestsStore.outgoing.find(
-		(a) =>
-			a.project?.id === project.value?.id &&
-			a.status === ApplicationStatusEnum.REJECTED
-	)
-})
-
-const banner = computed(() =>
-	project.value
-		? projectBanner(project.value, {
-				isOwner: isOwner.value,
-				accepted: acceptedApplication.value,
-				lastRejected: lastRejected.value,
-			})
-		: null
-)
-
-const transferRecordId = computed(
-	() => acceptedApplication.value?.id || lastRejected.value?.id || '',
-)
-
-// what the Apply button shows for the current viewer
 const applyState = computed(() => {
 	if (!user.value)
 		return { label: t('project.apply.login'), canApply: true }
@@ -165,7 +120,7 @@ const onApplyClick = () => {
 	}
 }
 
-// the modal emits the raw form values. Map them to the backend DTO and send.
+
 const onSubmitApplication = async (form: {
 	whyMe: string
 	actionPlan: string
@@ -268,7 +223,6 @@ onMounted(async () => {
 		v-else
 		class="max-w-7xl mx-auto px-4 md:px-8 py-10 flex flex-col gap-8"
 	>
-		<!-- HERO -->
 		<section
 			class="relative overflow-hidden bg-card border border-border rounded-2xl p-5 md:p-8 shadow-sm"
 		>
@@ -287,6 +241,7 @@ onMounted(async () => {
 							<span :class="['w-2 h-2 rounded-full', statusStyle.dot]" />
 							{{ statusStyle.label }}
 						</span>
+
 					</div>
 
 					<h1
@@ -357,27 +312,7 @@ onMounted(async () => {
 			</div>
 		</section>
 
-		<div
-			v-if="banner"
-			class="flex flex-col items-start gap-3"
-		>
-			<StatusBanner
-				:variant="banner.variant"
-				:title="banner.title"
-				:steps="banner.steps"
-			/>
-			<NuxtLink
-				v-if="transferRecordId"
-				:to="`/transfer/${transferRecordId}`"
-				class="text-sm font-medium text-primary hover:underline"
-			>
-				{{ $t('transfer.page.open') }}
-			</NuxtLink>
-		</div>
-
-		<!-- BODY -->
 		<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-			<!-- MAIN COLUMN -->
 			<div class="lg:col-span-2 flex flex-col gap-6">
 				<Card class="rounded-2xl p-0">
 					<CardContent class="p-5 md:p-8 flex flex-col gap-4">
@@ -419,7 +354,6 @@ onMounted(async () => {
 				</Card>
 			</div>
 
-			<!-- SIDEBAR -->
 			<aside class="flex flex-col gap-6">
 				<Card class="rounded-2xl p-0">
 					<CardContent class="p-6 flex flex-col gap-5">

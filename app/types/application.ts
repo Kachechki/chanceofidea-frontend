@@ -13,7 +13,6 @@ export interface ApplicationEntity {
 	project?: ProjectEntity
 	whyMe: string
 	plan?: string | null
-	// backend entity column is spelled "portflioUrl"
 	portflioUrl?: string | null
 	status: ApplicationStatusEnum
 	rejectReason?: string | null

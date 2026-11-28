@@ -3,7 +3,6 @@ import type { UserEntity } from '~/types/user'
 export const useAuth = () => {
 	const config = useRuntimeConfig()
 	const user = useState<UserEntity | null>('auth-user', () => null)
-	// false until the first session check has finished (distinguishes loading from logged out)
 	const ready = useState<boolean>('auth-ready', () => false)
 
 	const login = () => {

@@ -51,9 +51,8 @@ const form = reactive({
 const errors = ref<ProjectFormErrors>({})
 const attempted = ref(false)
 const serverError = ref('')
-const saving = ref(false)
 
-// the repository cannot change after publishing, so it is not part of the edit form
+
 const repositoryName = computed(() =>
     currentProject.value ? getProjectFullName(currentProject.value) : ''
 )
@@ -400,8 +399,7 @@ const fieldClass =
                             step="5"
                         />
                     </div>
-
-
+                    
                     <p
                         v-if="serverError"
                         role="alert"
