@@ -19,12 +19,12 @@ import { useBookmarksStore } from '~/stores/bookmarksStore'
 import type { ApplicationEntity } from '~/types/application'
 import { useRoute, useRouter } from 'vue-router'
 import AcceptTransferModal from '~/components/modals/AcceptTransferModal.vue'
-import { getProjectFullName } from '~/lib/project'
 import TransferActionModal from '~/components/modals/TransferActionModal.vue'
 import RejectApplicationModal from '~/components/modals/RejectApplicationModal.vue'
 
 const { user, ready } = useAuth()
 const { t, locale } = useI18n()
+const githubAppSlug = useRuntimeConfig().public.githubAppSlug as string
 
 useHead({ title: computed(() => t('profile.title')) })
 
@@ -159,37 +159,102 @@ const tabClass = (tab: typeof activeTab.value) => [
 		: 'border-transparent text-muted-foreground hover:text-foreground',
 ]
 
-const handleAccept = async (id: string) => {
-  if (!window.confirm('Accept this applicant? The repository will be transferred to them on GitHub.')) return
-  try {
-    await requestsStore.acceptRequest(id)
+const acceptTarget = ref<ApplicationEntity | null>(null)
+const acceptSubmitting = ref(false)
+const acceptError = ref('')
 
-    projectsStore.fetchMyProjects()
-  } catch {
-
-  }
+const openAccept = (id: string) => {
+	const application = requestsStore.incoming.find((a) => a.id === id)
+	if (!application) return
+	acceptError.value = ''
+	acceptTarget.value = application
 }
 
-const handleReject = async (id: string) => {
-  const input = window.prompt('Reason shown to the applicant:')
-  if (input === null) return
-
-  const reason = input.trim()
-  const reasonError = validateText(reason, 'Reason', LIMITS.rejectReason)
-  if (reasonError) {
-    requestsStore.error = reasonError
-    return
-  }
-
-  try {
-    await requestsStore.rejectRequest(id, reason)
-  } catch {
-
-  }
+const closeAccept = () => {
+	if (acceptSubmitting.value) return
+	acceptTarget.value = null
 }
 
-const handleWrite = (applicantId: string) => {
-  console.log('Write to applicant:', applicantId)
+const confirmAccept = async () => {
+	if (!acceptTarget.value) return
+	acceptSubmitting.value = true
+	acceptError.value = ''
+	try {
+		await requestsStore.acceptRequest(acceptTarget.value.id)
+		acceptTarget.value = null
+		projectsStore.fetchMyProjects()
+	} catch {
+		acceptError.value = requestsStore.error ?? t('errors.acceptApplication')
+	} finally {
+		acceptSubmitting.value = false
+	}
+}
+
+const transferTarget = ref<ApplicationEntity | null>(null)
+const transferMode = ref<'confirm' | 'decline'>('confirm')
+const transferSubmitting = ref(false)
+const transferError = ref('')
+
+const openTransfer = (
+	application: ApplicationEntity,
+	mode: 'confirm' | 'decline',
+) => {
+	transferError.value = ''
+	transferMode.value = mode
+	transferTarget.value = application
+}
+
+const closeTransfer = () => {
+	if (transferSubmitting.value) return
+	transferTarget.value = null
+}
+
+const confirmTransfer = async () => {
+	transferSubmitting.value = true
+	transferError.value = ''
+	try {
+		const applicationId = transferTarget.value?.id ?? ''
+		if (transferMode.value === 'confirm')
+			await requestsStore.confirmReceived(applicationId)
+		else await requestsStore.declineTransfer(applicationId)
+		transferTarget.value = null
+		projectsStore.fetchMyProjects()
+		requestsStore.fetchRequests()
+	} catch {
+		transferError.value = requestsStore.error ?? t('errors.confirmTransfer')
+	} finally {
+		transferSubmitting.value = false
+	}
+}
+
+const rejectTarget = ref<ApplicationEntity | null>(null)
+const rejectSubmitting = ref(false)
+const rejectError = ref('')
+
+const openReject = (id: string) => {
+	const application = requestsStore.incoming.find((a) => a.id === id)
+	if (!application) return
+	rejectError.value = ''
+	rejectTarget.value = application
+}
+
+const closeReject = () => {
+	if (rejectSubmitting.value) return
+	rejectTarget.value = null
+}
+
+const confirmReject = async (reason: string) => {
+	if (!rejectTarget.value) return
+	rejectSubmitting.value = true
+	rejectError.value = ''
+	try {
+		await requestsStore.rejectRequest(rejectTarget.value.id, reason)
+		rejectTarget.value = null
+	} catch {
+		rejectError.value = requestsStore.error ?? t('errors.rejectApplication')
+	} finally {
+		rejectSubmitting.value = false
+	}
 }
 </script>
 
@@ -263,10 +328,25 @@ const handleWrite = (applicantId: string) => {
 				<div
 					class="flex items-center gap-4 bg-muted/50 p-4 rounded-xl border border-border"
 				>
-					<Button
-						as-child
-						variant="outline"
-					>
+					<div class="flex items-center gap-2">
+						<Button
+							v-if="githubAppSlug"
+							as-child
+						>
+							<a
+								:href="`https://github.com/apps/${githubAppSlug}/installations/new`"
+								target="_blank"
+								rel="noopener noreferrer"
+								class="inline-flex items-center gap-2"
+							>
+								{{ $t('profile.installApp') }}
+								<span class="sr-only">{{ $t('common.newTabGithub') }}</span>
+							</a>
+						</Button>
+						<Button
+							as-child
+							variant="outline"
+						>
 						<NuxtLink
 							to="/settings"
 							class="inline-flex items-center gap-2"
@@ -277,7 +357,8 @@ const handleWrite = (applicantId: string) => {
 							/>
 							{{ $t('profile.settings') }}
 						</NuxtLink>
-					</Button>
+						</Button>
+					</div>
 					<div class="text-center px-3">
 						<div class="text-xl font-bold text-foreground">
 							{{ publishedCount }}

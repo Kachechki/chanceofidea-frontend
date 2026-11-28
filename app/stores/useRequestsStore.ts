@@ -83,6 +83,14 @@ export const useRequestsStore = defineStore('requests', {
 			return state.outgoing.map((a) => toRequestView(a, 'outgoing'))
 		},
 
+		// accepted applications that still wait on the applicant to confirm or decline
+		applicantTransfers(state): ApplicationEntity[] {
+			return state.outgoing.filter(
+				(application) =>
+					applicationStage(application, 'applicant') === 'action-needed',
+			)
+		},
+
 		activeForProject: (state) => (projectId: string) =>
 			state.outgoing.find(
 				(a) => a.project?.id === projectId && isActiveApplication(a),
