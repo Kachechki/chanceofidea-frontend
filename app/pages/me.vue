@@ -347,16 +347,16 @@ const confirmReject = async (reason: string) => {
 							as-child
 							variant="outline"
 						>
-						<NuxtLink
-							to="/settings"
-							class="inline-flex items-center gap-2"
-						>
-							<Settings
-								class="w-4 h-4"
-								aria-hidden="true"
-							/>
-							{{ $t('profile.settings') }}
-						</NuxtLink>
+							<NuxtLink
+								to="/settings"
+								class="inline-flex items-center gap-2"
+							>
+								<Settings
+									class="w-4 h-4"
+									aria-hidden="true"
+								/>
+								{{ $t('profile.settings') }}
+							</NuxtLink>
 						</Button>
 					</div>
 					<div class="text-center px-3">
@@ -382,7 +382,7 @@ const confirmReject = async (reason: string) => {
 			<div
 				role="tablist"
 				:aria-label="$t('profile.sections')"
-				class="flex items-center border-b border-border gap-2 overflow-x-auto"
+				class="flex items-center border-b border-border gap-2 overflow-x-auto overflow-y-hidden"
 			>
 				<button
 					v-for="tab in tabs"

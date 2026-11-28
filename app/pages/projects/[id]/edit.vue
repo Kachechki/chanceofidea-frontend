@@ -161,7 +161,7 @@ const confirmDelete = async () => {
     try {
         await $fetch('/api/project', {
             method: 'DELETE',
-            query: { id: projectId },
+            query: { id: projectId, projectId },
         })
         deleteOpen.value = false
         allowLeave = true
@@ -193,9 +193,11 @@ const submit = async (publish = false) => {
             method: 'PATCH',
             body: {
                 id: projectId,
+                // the ownership guard reads projectId, while the update dto reads id
+                projectId,
                 title: form.title.trim(),
                 description: form.description.trim(),
-                categoryId: form.categoryId,
+                category: form.categoryId,
                 tags: form.tags,
                 readiness: form.readinessPercent / 100,
             },
@@ -204,7 +206,7 @@ const submit = async (publish = false) => {
         if (publish) {
             await $fetch('/api/project/publish', {
                 method: 'POST',
-                query: { id: projectId },
+                query: { id: projectId, projectId },
             })
         }
         allowLeave = true
