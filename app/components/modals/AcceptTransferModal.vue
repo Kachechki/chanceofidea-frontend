@@ -30,7 +30,12 @@
       <div id="accept-transfer-warning" class="mt-4 flex flex-col gap-3 text-sm">
         <p class="font-semibold text-destructive">{{ $t('modals.accept.cannotUndo') }}</p>
         <ul class="list-disc pl-5 flex flex-col gap-2 text-foreground">
-          <li>{{ $t('modals.accept.line1', { repo: repoName, login: applicantLogin }) }}</li>
+          <i18n-t keypath="modals.accept.line1" tag="li">
+            <template #repo>
+              <strong class="font-mono font-bold break-all">{{ repoName }}</strong>
+            </template>
+            <template #login>{{ applicantLogin }}</template>
+          </i18n-t>
           <li>{{ $t('modals.accept.line2') }}</li>
           <li>{{ $t('modals.accept.line3') }}</li>
           <li>{{ $t('modals.accept.line4') }}</li>
@@ -40,7 +45,11 @@
       <form novalidate class="mt-5 flex flex-col gap-4" @submit.prevent="handleConfirm">
         <div class="flex flex-col gap-1.5">
           <label for="accept-transfer-input" class="text-sm font-medium">
-            {{ $t('modals.accept.confirmLabel', { repo: repoName }) }}
+            <i18n-t keypath="modals.accept.confirmLabel" tag="span">
+              <template #repo>
+                <strong class="font-mono font-bold break-all">{{ repoName }}</strong>
+              </template>
+            </i18n-t>
           </label>
           <input
             id="accept-transfer-input"

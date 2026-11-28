@@ -59,7 +59,11 @@
             for="transfer-action-input"
             class="text-sm font-medium"
           >
-            {{ $t('modals.action.confirmLabel', { repo: repoName }) }}
+            <i18n-t keypath="modals.action.confirmLabel" tag="span">
+              <template #repo>
+                <strong class="font-mono font-bold break-all">{{ repoName }}</strong>
+              </template>
+            </i18n-t>
           </label>
           <input
             id="transfer-action-input"

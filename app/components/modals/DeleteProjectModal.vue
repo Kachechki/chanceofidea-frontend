@@ -38,14 +38,22 @@
             <template v-else-if="applicationCount === 1">{{ $t('modals.delete.appsOne', { count: applicationCount }) }}</template>
             <template v-else>{{ $t('modals.delete.appsMany', { count: applicationCount }) }}</template>
           </li>
-          <li>{{ $t('modals.delete.repo', { repo: repoName }) }}</li>
+          <i18n-t keypath="modals.delete.repo" tag="li">
+            <template #repo>
+              <strong class="font-mono font-bold break-all">{{ repoName }}</strong>
+            </template>
+          </i18n-t>
         </ul>
       </div>
 
       <form novalidate class="mt-5 flex flex-col gap-4" @submit.prevent="handleConfirm">
         <div class="flex flex-col gap-1.5">
           <label for="delete-project-input" class="text-sm font-medium">
-            {{ $t('modals.delete.confirmLabel', { repo: repoName }) }}
+            <i18n-t keypath="modals.delete.confirmLabel" tag="span">
+              <template #repo>
+                <strong class="font-mono font-bold break-all">{{ repoName }}</strong>
+              </template>
+            </i18n-t>
           </label>
           <input
             id="delete-project-input"
