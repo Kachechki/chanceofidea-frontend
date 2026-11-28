@@ -167,7 +167,6 @@ const themes = [ThemeEnum.LIGHT, ThemeEnum.DARK, ThemeEnum.SYSTEM] as const
 						</a>
 					</Button>
 				</div>
-				<GithubConnection />
 			</template>
 			<Button
 				v-else

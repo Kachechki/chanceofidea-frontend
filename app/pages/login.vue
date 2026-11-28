@@ -182,7 +182,6 @@ const changeEmail = () => {
 				</form>
 
 				<div v-else class="flex flex-col gap-4">
-					<GithubConnection />
 					<Button class="w-full" variant="outline" @click="navigateTo('/')">{{ $t('auth.linkContinue') }}</Button>
 				</div>
 

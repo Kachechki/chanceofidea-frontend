@@ -41,7 +41,7 @@ const documentState = ref<'idle' | 'loading' | 'missing' | 'error' | 'ready'>(
 const documentError = ref('')
 
 const pullRequest = ref<TransferPullRequest | null>(null)
-const prState = ref<'idle' | 'loading' | 'permission' | 'error' | 'success'>(
+const prState = ref<'idle' | 'loading' | 'error' | 'success'>(
 	'idle',
 )
 const prError = ref('')
@@ -96,18 +96,6 @@ const repoName = computed(() =>
 const repoUrl = computed(() =>
 	displayProject.value ? getProjectRepoUrl(displayProject.value) : '',
 )
-
-const { canAccessRepo, loading: githubLoading } = useGithubConnection()
-const repoDenied = ref(false)
-const repoAllowed = computed(
-	() => !repoDenied.value && canAccessRepo(repoName.value),
-)
-
-watch(githubLoading, (isLoading, wasLoading) => {
-	if (wasLoading && !isLoading && canAccessRepo(repoName.value)) {
-		repoDenied.value = false
-	}
-})
 
 const dateLocale = computed(() => (locale.value === 'uk' ? 'uk-UA' : 'en-US'))
 
@@ -295,11 +283,6 @@ const downloadDocument = () => {
 
 const createPr = async () => {
 	if (!application.value || prState.value === 'loading') return
-	if (!repoAllowed.value) {
-		repoDenied.value = true
-		prState.value = 'permission'
-		return
-	}
 	prState.value = 'loading'
 	prError.value = ''
 	try {
@@ -309,8 +292,8 @@ const createPr = async () => {
 		prState.value = 'success'
 	} catch (err) {
 		if (isRepoPermissionError(err)) {
-			repoDenied.value = true
-			prState.value = 'permission'
+			prState.value = 'error'
+			prError.value = t('transfer.page.permissionBody')
 			return
 		}
 		prState.value = 'error'
@@ -609,18 +592,6 @@ const shownOr = (value: string) => value || t('transfer.page.unavailable')
 					{{ repoName }}
 				</p>
 
-				<template v-if="!repoAllowed">
-					<GithubConnection :repository="repoName" />
-					<Button
-						v-if="record?.content"
-						variant="outline"
-						class="self-start"
-						@click="downloadDocument"
-					>
-						{{ $t('transfer.page.download') }}
-					</Button>
-				</template>
-
 				<dl
 					v-if="pullRequest"
 					class="grid grid-cols-1 gap-3 text-sm"
@@ -669,10 +640,7 @@ const shownOr = (value: string) => value || t('transfer.page.unavailable')
 					{{ prError || $t('transfer.page.prError') }}
 				</p>
 
-				<div
-					v-if="repoAllowed"
-					class="flex flex-wrap gap-2"
-				>
+				<div class="flex flex-wrap gap-2">
 					<Button
 						:disabled="prState === 'loading'"
 						@click="createPr"

@@ -612,7 +612,7 @@
 			"SYSTEM": "System"
 		},
 		"github": "GitHub",
-		"githubHint": "The GitHub account used to sign in, and the app installation used for repository access.",
+		"githubHint": "The GitHub account used to sign in.",
 		"githubMissing": "This account has no GitHub username yet.",
 		"openGithub": "Open GitHub profile",
 		"installApp": "Install GitHub App"

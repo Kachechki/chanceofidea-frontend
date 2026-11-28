@@ -24,7 +24,6 @@ import TransferActionModal from '~/components/modals/TransferActionModal.vue'
 import RejectApplicationModal from '~/components/modals/RejectApplicationModal.vue'
 
 const { user, ready } = useAuth()
-const { canAccessRepo } = useGithubConnection()
 const { t, locale } = useI18n()
 
 useHead({ title: computed(() => t('profile.title')) })
@@ -299,8 +298,6 @@ const handleWrite = (applicantId: string) => {
 				</div>
 			</div>
 
-			<GithubConnection />
-
 			<div
 				role="tablist"
 				:aria-label="$t('profile.sections')"
@@ -448,11 +445,6 @@ const handleWrite = (applicantId: string) => {
 					>
 						{{ requestsStore.error }}
 					</p>
-					<GithubConnection
-						v-if="acceptBlockedRepo"
-						:repository="acceptBlockedRepo"
-					/>
-
 					<div class="flex flex-col gap-4">
 						<h2
 							class="text-md font-semibold text-foreground flex items-center gap-2"

@@ -26,7 +26,6 @@ import {
 } from '~/lib/validation'
 
 const { user, ready } = useAuth()
-const { canAccessRepo } = useGithubConnection()
 const { t } = useI18n()
 
 useHead({ title: computed(() => t('projectForm.createTitle')) })
@@ -96,16 +95,8 @@ const toggleTag = (id: string) => {
         : [...form.tags, id]
 }
 
-const publishRepo = computed(() => {
-    const parsed = parseRepoInput(form.repositoryName)
-    if (!parsed) return ''
-    const owner = parsed.owner || user.value?.login || ''
-    return owner ? `${owner}/${parsed.name}` : parsed.name
-})
-
 const submit = async (publish: boolean) => {
     if (loading.value) return
-    if (publish && !canAccessRepo(publishRepo.value)) return
 
     attempted.value = true
     errors.value = validateProjectForm(values.value, user.value?.login)
@@ -321,11 +312,6 @@ const fieldClass =
                         {{ serverError }}
                     </p>
 
-                    <GithubConnection
-                        v-if="!canAccessRepo(publishRepo)"
-                        :repository="publishRepo"
-                    />
-
                     <div class="flex items-center justify-end gap-3 pt-2">
                         <Button
                             type="button"
@@ -337,7 +323,7 @@ const fieldClass =
                         </Button>
                         <Button
                             type="button"
-                            :disabled="loading || !canAccessRepo(publishRepo)"
+                            :disabled="loading"
                             @click="submit(true)"
                         >
                             {{ loading ? $t('projectForm.publishing') : $t('projectForm.publish') }}
