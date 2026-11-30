@@ -5,7 +5,7 @@ const { t } = useI18n()
 useHead({ title: computed(() => t('auth.signingIn')) })
 
 const route = useRoute()
-const { fetchMe, user } = useAuth()
+const { fetchMe } = useAuth()
 const error = ref('')
 
 onMounted(async () => {
@@ -24,7 +24,6 @@ onMounted(async () => {
 			body: { code },
 		})
 		await fetchMe(res)
-		console.log('this is me:', user)
 		await navigateTo('/')
 	} catch {
 		error.value = t('auth.failed')
