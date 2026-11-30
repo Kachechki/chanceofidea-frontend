@@ -11,5 +11,6 @@ export interface UserEntity {
 	email: string | undefined
 	settings: SettingsEntity | undefined
 	onboardingPassed: boolean
+	githubVerified: boolean
 	//githubId: number
 }

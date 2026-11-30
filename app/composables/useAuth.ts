@@ -18,9 +18,14 @@ export const useAuth = () => {
 		window.location.href = `https://github.com/login/oauth/authorize?${params}`
 	}
 
-	const fetchMe = async () => {
+	const fetchMe = async (overrides?: { githubVerified?: boolean }) => {
 		try {
-			user.value = await $fetch<UserEntity>('/api/user/me')
+			// user.value = await $fetch<UserEntity>('/api/user/me')
+			const me = await $fetch<UserEntity>('/api/user/me')
+			user.value = {
+				...me,
+				githubVerified: overrides?.githubVerified ?? me.githubVerified ?? false,
+			}
 		} catch {
 			user.value = null
 		} finally {

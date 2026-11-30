@@ -5,7 +5,7 @@ const { t } = useI18n()
 useHead({ title: computed(() => t('auth.signingIn')) })
 
 const route = useRoute()
-const { fetchMe } = useAuth()
+const { fetchMe, user } = useAuth()
 const error = ref('')
 
 onMounted(async () => {
@@ -19,8 +19,12 @@ onMounted(async () => {
 	}
 
 	try {
-		await $fetch('/api/auth/callback', { method: 'POST', body: { code } })
-		await fetchMe()
+		const res = await $fetch('/api/auth/callback', {
+			method: 'POST',
+			body: { code },
+		})
+		await fetchMe(res)
+		console.log('this is me:', user)
 		await navigateTo('/')
 	} catch {
 		error.value = t('auth.failed')
@@ -29,10 +33,20 @@ onMounted(async () => {
 </script>
 
 <template>
-	<div class="max-w-md mx-auto px-4 md:px-8 py-24 flex flex-col items-center gap-6 text-center">
+	<div
+		class="max-w-md mx-auto px-4 md:px-8 py-24 flex flex-col items-center gap-6 text-center"
+	>
 		<template v-if="error">
-			<p role="alert" class="text-destructive font-medium">{{ error }}</p>
-			<Button as-child variant="outline">
+			<p
+				role="alert"
+				class="text-destructive font-medium"
+			>
+				{{ error }}
+			</p>
+			<Button
+				as-child
+				variant="outline"
+			>
 				<NuxtLink to="/login">{{ $t('auth.backToLogin') }}</NuxtLink>
 			</Button>
 		</template>
