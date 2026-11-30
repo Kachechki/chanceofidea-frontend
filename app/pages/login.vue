@@ -1,16 +1,25 @@
 <script setup lang="ts">
 import { Button } from '~/widgets/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '~/widgets/ui/card'
-import { Input } from '~/components/ui/input'
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from '~/widgets/ui/card'
 import GithubLoginButton from '~/components/GithubLoginButton.vue'
+
+const { t } = useI18n()
+useHead({ title: computed(() => t('auth.loginTitle')) })
+
+/*
+import { Input } from '~/components/ui/input'
 import { errorMessage } from '~/lib/errors'
 
 const RESEND_COOLDOWN_MS = 30_000
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-const { t } = useI18n()
 const { user, fetchMe } = useAuth()
-useHead({ title: computed(() => t('auth.loginTitle')) })
 
 const step = ref<'email' | 'code' | 'github'>('email')
 const email = ref('')
@@ -98,6 +107,7 @@ const changeEmail = () => {
 	code.value = ''
 	error.value = ''
 }
+*/
 </script>
 
 <template>
@@ -105,13 +115,16 @@ const changeEmail = () => {
 		<Card class="rounded-2xl">
 			<CardHeader class="text-center">
 				<CardTitle class="text-2xl">
-					{{ step === 'github' ? $t('auth.linkTitle') : $t('auth.loginTitle') }}
+					<!-- {{ step === 'github' ? $t('auth.linkTitle') : $t('auth.loginTitle') }} -->
+					{{ $t('auth.loginTitle') }}
 				</CardTitle>
 				<CardDescription>
-					{{ step === 'github' ? $t('auth.linkBody') : $t('auth.continue') }}
+					<!-- {{ step === 'github' ? $t('auth.linkBody') : $t('auth.continue') }} -->
+					{{ $t('auth.continue') }}
 				</CardDescription>
 			</CardHeader>
 			<CardContent class="flex flex-col gap-6">
+				<!--
 				<form
 					v-if="step === 'email'"
 					class="flex flex-col gap-4"
@@ -186,24 +199,31 @@ const changeEmail = () => {
 					<Button class="w-full" variant="outline" @click="navigateTo('/')">{{ $t('auth.linkContinue') }}</Button>
 				</div>
 
-				<template v-if="step === 'email'">
-					<div class="flex items-center gap-3 text-xs text-muted-foreground">
-						<div class="flex-1 h-px bg-border" />
-						{{ $t('common.or') }}
-						<div class="flex-1 h-px bg-border" />
-					</div>
+				<div class="flex items-center gap-3 text-xs text-muted-foreground">
+					<div class="flex-1 h-px bg-border" />
+					{{ $t('common.or') }}
+					<div class="flex-1 h-px bg-border" />
+				</div>
+				-->
 
-					<div class="flex justify-center">
-						<GithubLoginButton />
-					</div>
+				<div class="flex justify-center pt-2 pb-3">
+					<GithubLoginButton class="w-full justify-center" />
+				</div>
 
-					<p class="text-xs text-muted-foreground text-center">
-						{{ $t('auth.legalPrefix') }}
-						<NuxtLink to="/terms" class="underline hover:text-foreground">{{ $t('layout.footer.terms') }}</NuxtLink>
-						{{ $t('auth.legalAnd') }}
-						<NuxtLink to="/privacy" class="underline hover:text-foreground">{{ $t('layout.footer.privacy') }}</NuxtLink>.
-					</p>
-				</template>
+				<p class="text-xs text-muted-foreground text-center">
+					{{ $t('auth.legalPrefix') }}
+					<NuxtLink
+						to="/terms"
+						class="underline hover:text-foreground"
+						>{{ $t('layout.footer.terms') }}</NuxtLink
+					>
+					{{ $t('auth.legalAnd') }}
+					<NuxtLink
+						to="/privacy"
+						class="underline hover:text-foreground"
+						>{{ $t('layout.footer.privacy') }}</NuxtLink
+					>.
+				</p>
 			</CardContent>
 		</Card>
 	</div>
