@@ -10,6 +10,7 @@ import {
 import GithubLoginButton from '~/components/GithubLoginButton.vue'
 
 const { t } = useI18n()
+const { login } = useAuth()
 useHead({ title: computed(() => t('auth.loginTitle')) })
 
 /*
@@ -123,7 +124,7 @@ const changeEmail = () => {
 					{{ $t('auth.continue') }}
 				</CardDescription>
 			</CardHeader>
-			<CardContent class="flex flex-col gap-6">
+			<CardContent class="flex flex-col">
 				<!--
 				<form
 					v-if="step === 'email'"
@@ -206,9 +207,20 @@ const changeEmail = () => {
 				</div>
 				-->
 
-				<div class="flex justify-center pt-2 pb-3">
+				<div class="flex justify-center pt-2 pb-2">
 					<GithubLoginButton class="w-full justify-center" />
 				</div>
+
+				<p class="text-xs text-muted-foreground text-center pb-8">
+					{{ $t('auth.noAccountRhetorical') }}
+					<button
+						type="button"
+						class="underline font-medium text-foreground hover:opacity-80"
+						@click="login()"
+					>
+						{{ $t('auth.signupTitleRhetorical') }}
+					</button>
+				</p>
 
 				<p class="text-xs text-muted-foreground text-center">
 					{{ $t('auth.legalPrefix') }}

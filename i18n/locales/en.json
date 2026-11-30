@@ -239,6 +239,9 @@
 	},
 	"auth": {
 		"loginTitle": "Log in",
+		"signupTitle": "Sign up",
+		"signinTitle": "Sign in",
+		"registerTitle": "Register",
 		"continue": "Continue to Chance of Idea",
 		"email": "Email",
 		"emailPlaceholder": "you{'@'}example.com",
@@ -267,7 +270,9 @@
 		"signingIn": "Signing in",
 		"invalid": "Invalid login response",
 		"failed": "Login failed",
-		"backToLogin": "Back to login"
+		"backToLogin": "Back to login",
+		"noAccountRhetorical": "Don't have an account?",
+		"signupTitleRhetorical": "Sign up"
 	},
 	"requests": {
 		"submitted": "Submitted: {date}",

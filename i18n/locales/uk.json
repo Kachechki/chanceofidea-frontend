@@ -239,6 +239,9 @@
 	},
 	"auth": {
 		"loginTitle": "Увійти",
+		"signupTitle": "Зареєструватися",
+		"signinTitle": "Увійти",
+		"registerTitle": "Реєстрація",
 		"continue": "Продовжити до Chance of Idea",
 		"email": "Електронна пошта",
 		"emailPlaceholder": "you{'@'}example.com",
@@ -267,7 +270,9 @@
 		"signingIn": "Вхід",
 		"invalid": "Некоректна відповідь входу",
 		"failed": "Не вдалося ввійти",
-		"backToLogin": "Повернутися до входу"
+		"backToLogin": "Повернутися до входу",
+		"noAccountRhetorical": "Немає акаунта?",
+		"signupTitleRhetorical": "Зареєструйся"
 	},
 	"requests": {
 		"submitted": "Надіслано: {date}",
