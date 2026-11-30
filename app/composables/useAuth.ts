@@ -1,5 +1,24 @@
 import type { UserEntity } from '~/types/user'
 
+const GITHUB_VERIFIED_KEY = 'github_verified'
+
+const getStoredGithubVerified = (): boolean | null => {
+	if (!import.meta.client) return null
+	const raw = localStorage.getItem(GITHUB_VERIFIED_KEY)
+	if (raw === 'true') return true
+	if (raw === 'false') return false
+	return null
+}
+
+const setStoredGithubVerified = (value: boolean | null) => {
+	if (!import.meta.client) return
+	if (value === null) {
+		localStorage.removeItem(GITHUB_VERIFIED_KEY)
+	} else {
+		localStorage.setItem(GITHUB_VERIFIED_KEY, String(value))
+	}
+}
+
 export const useAuth = () => {
 	const config = useRuntimeConfig()
 	const user = useState<UserEntity | null>('auth-user', () => null)
@@ -22,11 +41,28 @@ export const useAuth = () => {
 		try {
 			// user.value = await $fetch<UserEntity>('/api/user/me')
 			const me = await $fetch<UserEntity>('/api/user/me')
+			if (!me) {
+				setStoredGithubVerified(null)
+				user.value = null
+				return
+			}
+
+			if (typeof overrides?.githubVerified === 'boolean') {
+				setStoredGithubVerified(overrides.githubVerified)
+			}
+
+			const resolvedVerified =
+				overrides?.githubVerified ??
+				me.githubVerified ??
+				getStoredGithubVerified() ??
+				false
+
 			user.value = {
 				...me,
-				githubVerified: overrides?.githubVerified ?? me.githubVerified ?? false,
+				githubVerified: resolvedVerified,
 			}
 		} catch {
+			setStoredGithubVerified(null)
 			user.value = null
 		} finally {
 			ready.value = true
@@ -36,6 +72,7 @@ export const useAuth = () => {
 	const logout = async () => {
 		await $fetch('/api/auth/logout', { method: 'POST' })
 		user.value = null
+		setStoredGithubVerified(null)
 		await navigateTo('/')
 	}
 
