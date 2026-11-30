@@ -37,7 +37,10 @@ export const useAuth = () => {
 		window.location.href = `https://github.com/login/oauth/authorize?${params}`
 	}
 
-	const fetchMe = async (overrides?: { githubVerified?: boolean }) => {
+	const fetchMe = async (
+		overrides?: { githubVerified?: boolean },
+		options?: { soft?: boolean },
+	) => {
 		try {
 			// user.value = await $fetch<UserEntity>('/api/user/me')
 			const me = await $fetch<UserEntity>('/api/user/me')
@@ -49,11 +52,13 @@ export const useAuth = () => {
 
 			if (typeof overrides?.githubVerified === 'boolean') {
 				setStoredGithubVerified(overrides.githubVerified)
+			} else if (me.githubVerified === true) {
+				setStoredGithubVerified(true)
 			}
 
 			const resolvedVerified =
 				overrides?.githubVerified ??
-				me.githubVerified ??
+				(typeof me.githubVerified === 'boolean' ? me.githubVerified : undefined) ??
 				getStoredGithubVerified() ??
 				false
 
@@ -61,7 +66,8 @@ export const useAuth = () => {
 				...me,
 				githubVerified: resolvedVerified,
 			}
-		} catch {
+		} catch (err) {
+			if (options?.soft) throw err
 			setStoredGithubVerified(null)
 			user.value = null
 		} finally {

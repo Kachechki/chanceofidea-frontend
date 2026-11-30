@@ -19,12 +19,13 @@ import { useBookmarksStore } from '~/stores/bookmarksStore'
 import type { ApplicationEntity } from '~/types/application'
 import { useRoute, useRouter } from 'vue-router'
 import AcceptTransferModal from '~/components/modals/AcceptTransferModal.vue'
+import { getProjectFullName } from '~/lib/project'
 import TransferActionModal from '~/components/modals/TransferActionModal.vue'
 import RejectApplicationModal from '~/components/modals/RejectApplicationModal.vue'
 
 const { user, ready } = useAuth()
+const { canAccessRepo } = useGithubConnection()
 const { t, locale } = useI18n()
-const githubAppSlug = useRuntimeConfig().public.githubAppSlug as string
 
 useHead({ title: computed(() => t('profile.title')) })
 
@@ -175,8 +176,23 @@ const closeAccept = () => {
 	acceptTarget.value = null
 }
 
+const acceptBlockedRepo = computed(() => {
+	if (canAccessRepo()) return ''
+	const project = incomingRequests.value.find((request) => request.project)?.project
+	return project ? getProjectFullName(project) : ''
+})
+
 const confirmAccept = async () => {
 	if (!acceptTarget.value) return
+	const repo = acceptTarget.value.project
+		? getProjectFullName(acceptTarget.value.project)
+		: ''
+	if (!canAccessRepo(repo)) {
+		acceptError.value = t(
+			user.value?.login ? 'githubGate.NEEDS_GITHUB_APP' : 'githubGate.NEEDS_GITHUB_LINK',
+		)
+		return
+	}
 	acceptSubmitting.value = true
 	acceptError.value = ''
 	try {
@@ -330,20 +346,6 @@ const confirmReject = async (reason: string) => {
 				>
 					<div class="flex items-center gap-2">
 						<Button
-							v-if="githubAppSlug"
-							as-child
-						>
-							<a
-								:href="`https://github.com/apps/${githubAppSlug}/installations/new`"
-								target="_blank"
-								rel="noopener noreferrer"
-								class="inline-flex items-center gap-2"
-							>
-								{{ $t('profile.installApp') }}
-								<span class="sr-only">{{ $t('common.newTabGithub') }}</span>
-							</a>
-						</Button>
-						<Button
 							as-child
 							variant="outline"
 						>
@@ -378,6 +380,8 @@ const confirmReject = async (reason: string) => {
 					</div>
 				</div>
 			</div>
+
+			<GithubConnection v-if="!canAccessRepo()" />
 
 			<div
 				role="tablist"
@@ -526,6 +530,11 @@ const confirmReject = async (reason: string) => {
 					>
 						{{ requestsStore.error }}
 					</p>
+					<GithubConnection
+						v-if="acceptBlockedRepo"
+						:repository="acceptBlockedRepo"
+					/>
+
 					<div class="flex flex-col gap-4">
 						<h2
 							class="text-md font-semibold text-foreground flex items-center gap-2"
