@@ -15,11 +15,15 @@ import {
 	Flag,
 } from '@lucide/vue'
 import { useProjectsStore } from '~/stores/projectsStore'
-import { useRequestsStore } from '~/stores/useRequestsStore'
+import { useRequestsStore } from '~/stores/requestsStore'
 import { useBookmarksStore } from '~/stores/bookmarksStore'
 import AdoptionModal from '~/components/modals/AdoptionModal.vue'
 import ReportModal from '~/components/modals/ReportModal.vue'
-import { projectReportBody, reportErrorMessage, submitProjectReport } from '~/lib/report'
+import {
+	projectReportBody,
+	reportErrorMessage,
+	submitProjectReport,
+} from '~/lib/report'
 import type { ReportReason } from '~/types/report'
 import { getProjectFullName, getProjectRepoUrl } from '~/lib/project'
 import { ProjectStatusEnum } from '~/types/project'
@@ -43,7 +47,7 @@ const project = computed(() => projectsStore.currentProject)
 
 const bookmarks = useBookmarksStore()
 const isBookmarked = computed(
-	() => !!project.value && bookmarks.isBookmarked(project.value.id)
+	() => !!project.value && bookmarks.isBookmarked(project.value.id),
 )
 
 // signed-out users are sent to log in instead
@@ -51,31 +55,28 @@ const onBookmark = () => {
 	if (project.value && !bookmarks.toggle(project.value)) navigateTo('/login')
 }
 
-
 useHead({
 	title: computed(() => project.value?.title ?? t('project.fallbackTitle')),
 })
-
 
 watch(
 	() => user.value?.id,
 	(id) => {
 		if (id) requestsStore.fetchOutgoing()
 	},
-	{ immediate: true }
+	{ immediate: true },
 )
 
 const isOwner = computed(
-	() => !!user.value && project.value?.owner?.id === user.value.id
+	() => !!user.value && project.value?.owner?.id === user.value.id,
 )
 
 const myApplication = computed(() =>
-	project.value ? requestsStore.activeForProject(project.value.id) : undefined
+	project.value ? requestsStore.activeForProject(project.value.id) : undefined,
 )
 
 const applyState = computed(() => {
-	if (!user.value)
-		return { label: t('project.apply.login'), canApply: true }
+	if (!user.value) return { label: t('project.apply.login'), canApply: true }
 	if (isOwner.value) return { label: t('project.apply.own'), canApply: false }
 	if (project.value?.status !== ProjectStatusEnum.PUBLISHED) {
 		return { label: t('project.apply.closed'), canApply: false }
@@ -96,13 +97,16 @@ const onReportClick = () => {
 	showReport.value = true
 }
 
-const onSubmitReport = async (form: { reason: ReportReason; description: string }) => {
+const onSubmitReport = async (form: {
+	reason: ReportReason
+	description: string
+}) => {
 	if (!project.value) return
 	reportSubmitting.value = true
 	reportError.value = ''
 	try {
 		await submitProjectReport(
-			projectReportBody(form.reason, form.description, project.value.id)
+			projectReportBody(form.reason, form.description, project.value.id),
 		)
 		showReport.value = false
 	} catch (err) {
@@ -119,7 +123,6 @@ const onApplyClick = () => {
 		showAdoption.value = true
 	}
 }
-
 
 const onSubmitApplication = async (form: {
 	whyMe: string
@@ -146,13 +149,13 @@ const onSubmitApplication = async (form: {
 }
 
 const fullName = computed(() =>
-	project.value ? getProjectFullName(project.value) : ''
+	project.value ? getProjectFullName(project.value) : '',
 )
 const repoUrl = computed(() =>
-	project.value ? getProjectRepoUrl(project.value) : '#'
+	project.value ? getProjectRepoUrl(project.value) : '#',
 )
 const readinessPercent = computed(() =>
-	Math.round((project.value?.readiness ?? 0) * 100)
+	Math.round((project.value?.readiness ?? 0) * 100),
 )
 
 const readinessLabel = computed(() => {
@@ -214,7 +217,10 @@ onMounted(async () => {
 		<p class="text-sm text-center text-destructive">
 			{{ error || $t('project.notFound') }}
 		</p>
-		<Button as-child variant="outline">
+		<Button
+			as-child
+			variant="outline"
+		>
 			<NuxtLink to="/projects">{{ $t('project.backToCatalog') }}</NuxtLink>
 		</Button>
 	</div>
@@ -241,7 +247,6 @@ onMounted(async () => {
 							<span :class="['w-2 h-2 rounded-full', statusStyle.dot]" />
 							{{ statusStyle.label }}
 						</span>
-
 					</div>
 
 					<h1
@@ -267,14 +272,19 @@ onMounted(async () => {
 							aria-hidden="true"
 							:class="{ 'fill-current text-primary': isBookmarked }"
 						/>
-						{{ isBookmarked ? $t('project.bookmarked') : $t('project.bookmark') }}
+						{{
+							isBookmarked ? $t('project.bookmarked') : $t('project.bookmark')
+						}}
 					</Button>
 					<Button
 						variant="outline"
 						class="gap-2"
 						@click="onReportClick"
 					>
-						<Flag class="w-4 h-4" aria-hidden="true" />
+						<Flag
+							class="w-4 h-4"
+							aria-hidden="true"
+						/>
 						{{ $t('project.report') }}
 					</Button>
 					<Button
@@ -293,17 +303,26 @@ onMounted(async () => {
 						class="gap-2"
 					>
 						<NuxtLink :to="`/projects/${project.id}/edit`">
-							<Pencil class="w-4 h-4" aria-hidden="true" />
+							<Pencil
+								class="w-4 h-4"
+								aria-hidden="true"
+							/>
 							{{ $t('project.edit') }}
 						</NuxtLink>
 					</Button>
-					<Button as-child class="gap-2">
+					<Button
+						as-child
+						class="gap-2"
+					>
 						<a
 							:href="repoUrl"
 							target="_blank"
 							rel="noopener noreferrer"
 						>
-							<ExternalLink class="w-4 h-4" aria-hidden="true" />
+							<ExternalLink
+								class="w-4 h-4"
+								aria-hidden="true"
+							/>
 							{{ $t('project.openRepo') }}
 							<span class="sr-only">{{ $t('common.newTab') }}</span>
 						</a>
@@ -316,7 +335,9 @@ onMounted(async () => {
 			<div class="lg:col-span-2 flex flex-col gap-6">
 				<Card class="rounded-2xl p-0">
 					<CardContent class="p-5 md:p-8 flex flex-col gap-4">
-						<h2 class="text-lg font-semibold text-foreground">{{ $t('project.about') }}</h2>
+						<h2 class="text-lg font-semibold text-foreground">
+							{{ $t('project.about') }}
+						</h2>
 						<p
 							class="text-muted-foreground leading-relaxed whitespace-pre-line"
 						>
@@ -330,7 +351,8 @@ onMounted(async () => {
 						<h2
 							class="flex items-center gap-2 text-lg font-semibold text-foreground"
 						>
-							<Tag class="w-4 h-4 text-muted-foreground" /> {{ $t('project.tags') }}
+							<Tag class="w-4 h-4 text-muted-foreground" />
+							{{ $t('project.tags') }}
 						</h2>
 						<div
 							v-if="project.tags?.length"
@@ -358,7 +380,9 @@ onMounted(async () => {
 				<Card class="rounded-2xl p-0">
 					<CardContent class="p-6 flex flex-col gap-5">
 						<div class="flex items-center justify-between">
-							<h2 class="text-lg font-semibold text-foreground">{{ $t('project.readiness') }}</h2>
+							<h2 class="text-lg font-semibold text-foreground">
+								{{ $t('project.readiness') }}
+							</h2>
 							<span class="text-xs font-medium text-muted-foreground">
 								{{ readinessLabel }}
 							</span>
@@ -384,7 +408,9 @@ onMounted(async () => {
 
 				<Card class="rounded-2xl p-0">
 					<CardContent class="p-6 flex flex-col gap-4">
-						<h2 class="text-lg font-semibold text-foreground">{{ $t('project.details') }}</h2>
+						<h2 class="text-lg font-semibold text-foreground">
+							{{ $t('project.details') }}
+						</h2>
 						<dl class="flex flex-col gap-3 text-sm">
 							<div class="flex items-center justify-between gap-4">
 								<dt class="flex items-center gap-2 text-muted-foreground">
@@ -416,7 +442,9 @@ onMounted(async () => {
 
 				<Card class="rounded-2xl p-0">
 					<CardContent class="p-6 flex flex-col gap-4">
-						<h2 class="text-lg font-semibold text-foreground">{{ $t('project.owner') }}</h2>
+						<h2 class="text-lg font-semibold text-foreground">
+							{{ $t('project.owner') }}
+						</h2>
 						<div class="flex items-center gap-3 min-w-0">
 							<img
 								v-if="project.owner?.avatarUrl"
@@ -445,7 +473,9 @@ onMounted(async () => {
 
 				<Card class="rounded-2xl p-0">
 					<CardContent class="p-6 flex flex-col gap-4">
-						<h2 class="text-lg font-semibold text-foreground">{{ $t('project.repository') }}</h2>
+						<h2 class="text-lg font-semibold text-foreground">
+							{{ $t('project.repository') }}
+						</h2>
 						<p class="text-sm font-mono text-muted-foreground break-all">
 							{{ fullName }}
 						</p>
@@ -459,7 +489,10 @@ onMounted(async () => {
 								target="_blank"
 								rel="noopener noreferrer"
 							>
-								<ExternalLink class="w-4 h-4" aria-hidden="true" />
+								<ExternalLink
+									class="w-4 h-4"
+									aria-hidden="true"
+								/>
 								{{ $t('project.viewGithub') }}
 								<span class="sr-only">{{ $t('common.newTab') }}</span>
 							</a>

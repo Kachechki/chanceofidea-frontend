@@ -14,7 +14,7 @@ import {
 import { Button } from '~/widgets/ui/button'
 import { ProjectStatusEnum, type ProjectEntity } from '~/types/project'
 import { useProjectsStore } from '~/stores/projectsStore'
-import { useRequestsStore } from '~/stores/useRequestsStore'
+import { useRequestsStore } from '~/stores/requestsStore'
 import { useBookmarksStore } from '~/stores/bookmarksStore'
 import type { ApplicationEntity } from '~/types/application'
 import { useRoute, useRouter } from 'vue-router'
