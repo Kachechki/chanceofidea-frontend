@@ -52,15 +52,21 @@ export const useAuth = () => {
 
 			if (typeof overrides?.githubVerified === 'boolean') {
 				setStoredGithubVerified(overrides.githubVerified)
-			} else if (me.githubVerified === true) {
+			} else if (me.githubVerified === true || getStoredGithubVerified() === true) {
+				// a confirmed install stays true. /user/me does not clear it.
 				setStoredGithubVerified(true)
+			} else if (me.githubVerified === false) {
+				setStoredGithubVerified(false)
 			}
 
+			const storedVerified = getStoredGithubVerified()
 			const resolvedVerified =
 				overrides?.githubVerified ??
-				(typeof me.githubVerified === 'boolean' ? me.githubVerified : undefined) ??
-				getStoredGithubVerified() ??
-				false
+				(storedVerified === true
+					? true
+					: typeof me.githubVerified === 'boolean'
+						? me.githubVerified
+						: (storedVerified ?? false))
 
 			user.value = {
 				...me,
@@ -68,11 +74,22 @@ export const useAuth = () => {
 			}
 		} catch (err) {
 			if (options?.soft) throw err
-			setStoredGithubVerified(null)
 			user.value = null
 		} finally {
 			ready.value = true
 		}
+	}
+
+	const confirmGithubInstalled = async () => {
+		const res = await $fetch<{ ok: true; githubVerified: boolean }>(
+			'/api/auth/github-installed',
+			{ method: 'POST' },
+		)
+		setStoredGithubVerified(res.githubVerified)
+		if (user.value) {
+			user.value = { ...user.value, githubVerified: res.githubVerified }
+		}
+		return res.githubVerified
 	}
 
 	const logout = async () => {
@@ -82,5 +99,5 @@ export const useAuth = () => {
 		await navigateTo('/')
 	}
 
-	return { user, ready, login, fetchMe, logout }
+	return { user, ready, login, fetchMe, confirmGithubInstalled, logout }
 }

@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { Button } from '~/widgets/ui/button'
+import { errorMessage } from '~/lib/errors'
 
 const props = defineProps<{
 	repository?: string
 }>()
 
-const { login } = useAuth()
+const { login, confirmGithubInstalled } = useAuth()
 const githubAppSlug = useRuntimeConfig().public.githubAppSlug as string
+const { t } = useI18n()
 const { state, loading, error, refresh, canAccessRepo } = useGithubConnection()
 
 const installUrl = computed(() =>
@@ -34,6 +36,12 @@ const showInstall = computed(
 const showManage = computed(
 	() => state.value !== 'NEEDS_GITHUB_LINK' && state.value !== 'SUSPENDED',
 )
+
+const onInstall = () => {
+	void confirmGithubInstalled().catch((err) => {
+		error.value = errorMessage(err, t('githubGate.ERROR'))
+	})
+}
 </script>
 
 <template>
@@ -67,6 +75,7 @@ const showManage = computed(
 					:href="installUrl"
 					target="_blank"
 					rel="noopener noreferrer"
+					@click="onInstall"
 				>
 					{{ $t('githubGate.install') }}
 					<span class="sr-only">{{ $t('common.newTabGithub') }}</span>
